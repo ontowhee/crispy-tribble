@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 13 / 14 (Steps 10b, 11, 12, 13 and 14 done except the user's manual sign-in click-through and demo rehearsal; Step 10's manual sign-in test on production still to be confirmed by the user)
+Steps done: 13 / 14 + Step 9 skipped (Step 10 sign-in confirmed on production by the user; only the user's demo rehearsal and backup video remain; Step 10's manual sign-in test on production still to be confirmed by the user)
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.

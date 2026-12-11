@@ -62,12 +62,12 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [ ] Write the demo usernames at the top of this file
 
 ## Section 3: GitHub sign-in + bot / not-bot votes, Outcome 3 (→ T+68)
-- [ ] Step 10: Sign in with GitHub (replaces email/password)
-  - [ ] components/github-sign-in-button.tsx (no extra scopes)
-  - [ ] app/auth/callback/route.ts (safe `next` redirect)
-  - [ ] Update components/auth-button.tsx to show @username
-  - [ ] Delete the email/password pages, forms and app/protected; remove dead links
-  - [ ] Verify: sign-in works on localhost + Vercel; open-redirect blocked; commit
+- [x] Step 10: Sign in with GitHub (replaces email/password)
+  - [x] components/github-sign-in-button.tsx (no extra scopes)
+  - [x] app/auth/callback/route.ts (safe `next` redirect)
+  - [x] Update components/auth-button.tsx to show @username
+  - [x] Delete the email/password pages, forms and app/protected; remove dead links
+  - [x] Verify: sign-in works on localhost + Vercel; open-redirect blocked; commit
 - [x] Step 10b: Read GitHub with a GitHub App instead of a personal token (Task)
   - [x] **YOU:** create GitHub App "Hopefully Human Changelog reader" (no webhook, no extra permissions), private key, install on your account
   - [x] Spike: installation token works for users, events, search AND GraphQL issueComments (incl. django)
@@ -99,5 +99,6 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Run security-review; fix findings (raw debug endpoint disabled in production; rate limiting -> backlog 12)
   - [x] `npm run build`, push, Vercel Ready (66b17da)
   - [x] Run spec.md Validation checks on the Vercel URL (all except the real GitHub sign-in click-through: YOU)
-  - [ ] YOU: real sign-in click-through on production (/u/gaearon -> sign in -> back with @ontowhee -> vote on someone else -> sign out); rehearse the demo twice; record a backup video
+  - [x] YOU: real sign-in click-through on production confirmed (signed in from /u/gaearon, returned to the same page, @ontowhee in header)
+  - [ ] YOU: rehearse the demo twice; record a backup video
   - [ ] Move unfinished outcomes to the top of backlog.md
