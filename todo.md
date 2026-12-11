@@ -1,0 +1,95 @@
+# Todo: Bot Or Not?
+
+Vercel URL: _(fill in at Step 3)_
+Demo accounts: _(fill in at Step 9)_
+Cut lines: at T+60 with Section 2 not done → finish it, then skip to Section 6. At T+75 → go to Section 6.
+Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
+
+## Section 0: Setup (→ T+15)
+- [x] Step 1: Secrets and `.env.local` (Task)
+  - [x] Copy the Supabase URL, publishable key and secret key
+  - [x] Create a GitHub fine-grained token (public repos, read-only)
+  - [x] Create an OpenAI key (hard spending limit: confirm in the OpenAI dashboard)
+  - [x] Write .env.local; add names to .env.example
+  - [x] Verify: `npm run dev` with no env warning; .env.local not in `git status`
+- [x] Step 2: GitHub OAuth app + Supabase GitHub provider (Task)
+  - [x] Create a GitHub OAuth App with the callback https://<ref>.supabase.co/auth/v1/callback
+  - [x] Enable the GitHub provider in Supabase with the client ID and secret
+  - [x] Set the Site URL and the localhost redirect URL
+  - [x] Verify: provider shows Enabled
+- [ ] Step 3: First Vercel deploy (Task)
+  - [ ] Commit + push
+  - [ ] Import the repo in Vercel; add 5 env vars; redeploy
+  - [ ] Add the Vercel URL to the Supabase redirect URLs
+  - [ ] Verify: Vercel URL loads; write it at the top of this file
+
+## Section 1: Database (→ T+22)
+- [ ] Step 4: Schema, RLS and similarity functions (Task)
+  - [ ] Enable vector; create activities, lookups and reports (with verdict bot / not_bot)
+  - [ ] RLS policies (public select; reports insert only where reporter_id = auth.uid())
+  - [ ] Functions similar_pairs and cross_account_matches
+  - [ ] `npx supabase db push`
+  - [ ] Verify: tables + functions visible; `npm run build`
+
+## Section 2: Activity list + copy-paste detector, Outcome 1 (→ T+50)
+- [ ] Step 5: GitHub fetcher + event parser, exposed as JSON
+  - [ ] Manual RED written down and confirmed failing
+  - [ ] Remove the signed-out redirect in lib/supabase/proxy.ts
+  - [ ] lib/github.ts, lib/activities.ts, lib/bots.ts, lib/username.ts
+  - [ ] app/api/lookup/[username]/raw/route.ts
+  - [ ] Verify: JSON matches github.com; not-found + bot cases; `npm run build`; commit
+- [ ] Step 6: Embed + store with the 1-hour cache
+  - [ ] `npm install openai server-only`
+  - [ ] lib/supabase/admin.ts, lib/embed.ts, lib/lookup.ts (runLookup)
+  - [ ] app/api/lookup/[username]/route.ts
+  - [ ] Verify: rows stored; cache hit within 1h; only new items embedded; no partial writes on error; commit
+- [ ] Step 7: Clustering
+  - [ ] lib/cluster.ts (union-find, ≥2 items, activityId → clusterId)
+  - [ ] getResults: all activities newest first + similar_pairs RPC; SIMILARITY_THRESHOLD = 0.92
+  - [ ] Verify: clusters + activities JSON sane; empty account OK; `npm run build`; commit
+- [ ] Step 8: Search page + results page (activity list + cluster cards)
+  - [ ] app/page.tsx + components/search-form.tsx
+  - [ ] app/u/[username]/page.tsx with all states
+  - [ ] components/cluster-card.tsx
+  - [ ] components/activity-list.tsx + activity-item.tsx (every activity, full plain text, collapsible, "repeated ×N")
+  - [ ] Remove starter hero/tutorial/deploy components; update layout metadata
+  - [ ] README quick section
+  - [ ] Verify: all states render; `<b>hi</b>` shows literally; `npm run build`; commit; check on Vercel
+- [ ] Step 9: Demo accounts + threshold check (Task, max 5 min)
+  - [ ] Find 2–3 spam-pattern accounts (optional; normal accounts also demo fine); pre-load on Vercel
+  - [ ] Adjust the threshold if needed (0.88–0.95); note it in spec.md
+  - [ ] Write the demo usernames at the top of this file
+
+## Section 3: GitHub sign-in + bot / not-bot votes, Outcome 3 (→ T+68)
+- [ ] Step 10: Sign in with GitHub (replaces email/password)
+  - [ ] components/github-sign-in-button.tsx (no extra scopes)
+  - [ ] app/auth/callback/route.ts (safe `next` redirect)
+  - [ ] Update components/auth-button.tsx to show @username
+  - [ ] Delete the email/password pages, forms and app/protected; remove dead links
+  - [ ] Verify: sign-in works on localhost + Vercel; open-redirect blocked; commit
+- [ ] Step 11: Vote form (bot / not bot), tally + votes list
+  - [ ] lib/reports.ts (validateVote, tally)
+  - [ ] app/u/[username]/actions.ts (session client, RLS, 23505 → "already voted" message)
+  - [ ] components/vote-form.tsx with the public-vote notice; vote-tally.tsx; votes-list.tsx
+  - [ ] Verify: not-bot vote, bot vote, tally, duplicate, bad format, self-vote, signed-out; `npm run build`; commit
+
+## Section 4: Relationships list, Outcome 4 (→ T+73)
+- [ ] Step 12: Repos the user was active in, with vote counts
+  - [ ] lib/relationships.ts (buildRelationships with bot / not-bot counts)
+  - [ ] components/relationships-list.tsx on the results page
+  - [ ] Verify: repo A ✅ 1, repo B 🚩 1; `npm run build`; commit
+
+## Section 5: Cross-account matching, Outcome 2 (→ T+80)
+- [ ] Step 13: "Other accounts posting similar text"
+  - [ ] lib/cross.ts (groupByAuthor)
+  - [ ] cross_account_matches RPC in getResults
+  - [ ] components/cross-accounts.tsx as the last section of the results page
+  - [ ] Verify: related demo account appears; self is never listed; `npm run build`; commit
+
+## Section 6: Ship & rehearse (T+80 → T+90, never skipped)
+- [ ] Step 14: Security review, deploy, manual checks, rehearse (Task)
+  - [ ] Run security-review; fix findings
+  - [ ] `npm run build`, push, Vercel Ready
+  - [ ] Run all spec.md Validation checks on the Vercel URL
+  - [ ] Rehearse twice; record a backup video
+  - [ ] Move unfinished outcomes to the top of backlog.md
