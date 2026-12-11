@@ -1,9 +1,16 @@
 import "server-only";
-import { type Activity, parseEvents, parsePRs, sortActivities } from "./activities";
+import {
+  type Activity,
+  dedupeActivities,
+  parseEvents,
+  parseGraphQLComments,
+  parsePRs,
+  sortActivities,
+} from "./activities";
 import { isKnownBot } from "./bots";
 import { type Cluster, type SimilarPair, SIMILARITY_THRESHOLD, buildClusters } from "./cluster";
 import { embedTexts } from "./embed";
-import { GitHubError, getPublicEvents, getUser, searchUserPRs } from "./github";
+import { GitHubError, getPublicEvents, getUser, getUserIssueComments, searchUserPRs } from "./github";
 import { createAdminClient } from "./supabase/admin";
 import { normalizeUsername } from "./username";
 
@@ -56,8 +63,18 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
     if (isKnownBot(user.login, user.type)) return { status: "bot", login: user.login };
 
     // c) fetch + parse
-    const [events, prs] = await Promise.all([getPublicEvents(username), searchUserPRs(username)]);
-    const activities = sortActivities([...parseEvents(events), ...parsePRs(prs, username)]);
+    const [events, prs, comments] = await Promise.all([
+      getPublicEvents(username),
+      searchUserPRs(username),
+      getUserIssueComments(username),
+    ]);
+    const activities = sortActivities(
+      dedupeActivities([
+        ...parseEvents(events),
+        ...parsePRs(prs, username),
+        ...parseGraphQLComments(comments, username),
+      ]),
+    );
 
     if (activities.length === 0) {
       await markFetched(username);

@@ -1,5 +1,5 @@
 import "server-only";
-import type { RawEvent, RawSearchItem } from "./activities";
+import type { RawEvent, RawGraphQLComment, RawSearchItem } from "./activities";
 
 // Read-only GitHub client. Only GET requests: this app never writes to GitHub.
 
@@ -77,4 +77,36 @@ export async function searchUserPRs(username: string): Promise<RawSearchItem[]> 
   if (res.status === 404) return [];
   const json = await res.json();
   return (json.items ?? []) as RawSearchItem[];
+}
+
+/**
+ * The user's 100 most recent issue + PR conversation comments, with text (GraphQL; read-only query).
+ * Orgs that block this token return per-node errors: those nodes come back null and are skipped.
+ */
+export async function getUserIssueComments(username: string): Promise<RawGraphQLComment[]> {
+  const res = await fetch(`${API}/graphql`, {
+    method: "POST", // GraphQL always uses POST; this is a read-only query, never a mutation
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: `query($login: String!) {
+        user(login: $login) {
+          issueComments(last: 100) {
+            nodes { databaseId createdAt url body repository { nameWithOwner } }
+          }
+        }
+      }`,
+      variables: { login: username },
+    }),
+  });
+  if (res.status === 401) {
+    throw new GitHubError("GitHub rejected the server's token (check GITHUB_TOKEN).", 401);
+  }
+  if (!res.ok) throw new GitHubError(`GitHub GraphQL request failed (${res.status}).`, res.status);
+  const json = await res.json();
+  const nodes = (json.data?.user?.issueComments?.nodes ?? []) as (RawGraphQLComment | null)[];
+  return nodes.filter((n): n is RawGraphQLComment => n !== null);
 }

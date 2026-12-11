@@ -12,3 +12,4 @@ Deferred increments, in priority order. Remove items when a unit delivers them.
 8. Code-diff analysis of PRs.
 9. Distribution as a GitHub App, Action or webhook (live PR monitoring).
 10. An overall "bot likelihood" verdict or score.
+11. Older inline PR review comments and review summaries (PullRequestReview bodies) as activities.

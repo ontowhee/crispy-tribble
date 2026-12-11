@@ -234,6 +234,12 @@ Outcome checks on the deployed URL.
   fetched instead with one Search API call `GET /search/issues?q=author:<user>+type:pr&sort=created&order=desc&per_page=100`
   (title, body, html_url, repository_url). PR activity id = `pr-<github id>`. PullRequestEvents are ignored.
   Comments and issues still come from the Events API.
+- Decision (2026-12-11): comments also come from GraphQL `user.issueComments(last: 100)` (issue AND PR conversation
+  comments, full text, no 90-day limit), because the Events API only covers the last 90 days / 300 events. Activity ids
+  use GitHub's own object ids so both sources dedupe: `comment-<id>`, `review-comment-<id>`, `issue-<id>`, `pr-<id>`.
+- Decision (2026-12-11): `GITHUB_TOKEN` is a **classic token with no scopes** (still read-only, public data only), because
+  some orgs (e.g. django) block fine-grained tokens from GraphQL. Supersedes the fine-grained token.
+- Decision (2026-12-11): inline review comments older than the Events window and review summaries are not fetched (backlog).
 - Decision: the Events API's 300-event cap may cover only days for active users, so the UI says
   "N most recent public activities", not "last 90 days".
 - All questions are resolved above; nothing waits for plan time.

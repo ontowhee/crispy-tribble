@@ -1,6 +1,12 @@
-import { parseEvents, parsePRs, sortActivities } from "@/lib/activities";
+import {
+  dedupeActivities,
+  parseEvents,
+  parseGraphQLComments,
+  parsePRs,
+  sortActivities,
+} from "@/lib/activities";
 import { isKnownBot } from "@/lib/bots";
-import { GitHubError, getPublicEvents, getUser, searchUserPRs } from "@/lib/github";
+import { GitHubError, getPublicEvents, getUser, getUserIssueComments, searchUserPRs } from "@/lib/github";
 import { normalizeUsername } from "@/lib/username";
 
 // Debug view: what we fetched from GitHub for a user, before embedding/storage.
@@ -22,11 +28,18 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/lookup/[usernam
       return Response.json({ user, isBot: true, activities: [] });
     }
 
-    const [events, prs] = await Promise.all([
+    const [events, prs, comments] = await Promise.all([
       getPublicEvents(username),
       searchUserPRs(username),
+      getUserIssueComments(username),
     ]);
-    const activities = sortActivities([...parseEvents(events), ...parsePRs(prs, username)]);
+    const activities = sortActivities(
+      dedupeActivities([
+        ...parseEvents(events),
+        ...parsePRs(prs, username),
+        ...parseGraphQLComments(comments, username),
+      ]),
+    );
 
     const byType: Record<string, number> = {};
     for (const a of activities) byType[a.type] = (byType[a.type] ?? 0) + 1;

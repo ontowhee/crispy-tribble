@@ -16,6 +16,11 @@ Steps done: 8 / 14
 - Verified: anon can read all 3 tables and call both RPCs; anon inserts into reports/activities → 401.
 - The Site URL / redirect allow-list can't be checked from the CLI; it gets verified by the real sign-in in Step 10.
 
+- 2026-12-11: comments also come from GraphQL issueComments(last:100); activity ids are GitHub object ids
+  (pr-/issue-/comment-/review-comment-<id>), deduped across sources. Old event-id rows were deleted and the lookups cache
+  cleared. gaearon now 186 activities (88 comments) and 15 clusters. GITHUB_TOKEN should be a classic token with NO scopes:
+  fine-grained tokens are blocked by some orgs in GraphQL (django blocked 34 of ontowhee's 48 comments).
+
 ## Section Status
 - [x] Section 0: Setup (target: T+15)
 - [x] Section 1: Database (target: T+22)
