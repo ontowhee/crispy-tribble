@@ -88,11 +88,11 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Verify: repo A ✅ 1, repo B 🚩 1; `npm run build`; commit
 
 ## Section 5: Cross-account matching, Outcome 2 (→ T+80)
-- [ ] Step 13: "Other accounts posting similar text"
-  - [ ] lib/cross.ts (groupByAuthor)
-  - [ ] cross_account_matches RPC in getResults
-  - [ ] components/cross-accounts.tsx as the last section of the results page
-  - [ ] Verify: related demo account appears; self is never listed; `npm run build`; commit
+- [x] Step 13: "Other accounts posting similar text"
+  - [x] lib/cross.ts (groupByAuthor)
+  - [x] cross_account_matches RPC in getResults
+  - [x] components/cross-accounts.tsx as the last section of the results page
+  - [x] Verify: related demo account appears; self is never listed; `npm run build`; commit
 
 ## Section 6: Ship & rehearse (T+80 → T+90, never skipped)
 - [ ] Step 14: Security review, deploy, manual checks, rehearse (Task)

@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 11 / 14 (Steps 10b, 11 and 12 done; Step 10's manual sign-in test on production still to be confirmed by the user)
+Steps done: 12 / 14 (Steps 10b, 11, 12 and 13 done; Step 10's manual sign-in test on production still to be confirmed by the user)
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -587,6 +587,8 @@ action hidden inputs include value-less `$ACTION_REF_1` and HTML-escaped values.
 ```
 
 ---
+
+**EXEC NOTE (2026-12-11, Step 13 done):** Deviation: per-author grouping is done in SQL (migration 20261211120000_cross_account_summary.sql, function cross_account_summary, one row per other author, up to 3 examples) instead of a pure groupByAuthor, because cross_account_matches returns up to 20 rows per activity and would hit the 1000-row API cap. lib/cross.ts is a small pure mapper (drops self, sorts). Only accounts already in our database can match. Verified with two synthetic accounts sharing one vector (A/B list each other with counts, links, never themselves, page order correct); all synthetic rows deleted. Test gotcha: reusing a real account's vector makes that account match too.
 
 ## Section 6: Ship & rehearse
 

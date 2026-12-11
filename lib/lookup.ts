@@ -8,6 +8,7 @@ import {
   sortActivities,
 } from "./activities";
 import { isKnownBot } from "./bots";
+import { type CrossAccount, toCrossAccounts } from "./cross";
 import { type Cluster, type SimilarPair, SIMILARITY_THRESHOLD, buildClusters } from "./cluster";
 import { embedTexts } from "./embed";
 import { GitHubError, getPublicEvents, getUser, getUserIssueComments, searchUserPRs } from "./github";
@@ -129,14 +130,16 @@ export type ResultActivity = Activity & { clusterId: string | null };
 export type LookupResults = {
   clusters: Cluster[];
   activities: ResultActivity[]; // newest first, full text
+  crossAccounts: CrossAccount[]; // other accounts with similar text (only accounts already in our database can match)
+  accountsChecked: number; // other accounts in our database
 };
 
 export async function getResults(rawUsername: string): Promise<LookupResults> {
   const username = normalizeUsername(rawUsername);
-  if (!username) return { clusters: [], activities: [] };
+  if (!username) return { clusters: [], activities: [], crossAccounts: [], accountsChecked: 0 };
   const db = createAdminClient();
 
-  const [acts, pairs] = await Promise.all([
+  const [acts, pairs, cross, looked] = await Promise.all([
     db
       .from("activities")
       .select("id, type, author, repo, text, url, created_at")
@@ -144,9 +147,14 @@ export async function getResults(rawUsername: string): Promise<LookupResults> {
       .order("created_at", { ascending: false }),
     // One row per activity (not per pair) so the 1000-row API cap can never truncate clusters.
     db.rpc("similar_neighbors", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
+    // One row per OTHER author (summarised in SQL), so the 1000-row API cap can't truncate it.
+    // Only accounts already looked up (stored in our database) can match.
+    db.rpc("cross_account_summary", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
+    db.from("lookups").select("username", { count: "exact", head: true }).neq("username", username),
   ]);
   if (acts.error) throw new LookupError(`Database error: ${acts.error.message}`);
   if (pairs.error) throw new LookupError(`Database error: ${pairs.error.message}`);
+  if (cross.error) throw new LookupError(`Database error: ${cross.error.message}`);
 
   const activities = (acts.data ?? []) as Activity[];
   const neighborRows = (pairs.data ?? []) as { id: string; neighbors: string[] }[];
@@ -157,5 +165,7 @@ export async function getResults(rawUsername: string): Promise<LookupResults> {
   return {
     clusters,
     activities: activities.map((a) => ({ ...a, clusterId: clusterOf.get(a.id) ?? null })),
+    crossAccounts: toCrossAccounts((cross.data ?? []) as Parameters<typeof toCrossAccounts>[0], username),
+    accountsChecked: looked.count ?? 0,
   };
 }

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ActivityList } from "@/components/activity-list";
 import { ClusterCard } from "@/components/cluster-card";
 import { GitHubSignInButton } from "@/components/github-sign-in-button";
+import { CrossAccounts } from "@/components/cross-accounts";
 import { RelationshipsList } from "@/components/relationships-list";
 import { SiteHeader } from "@/components/site-header";
 import { VoteForm } from "@/components/vote-form";
@@ -78,7 +79,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
     );
   }
 
-  const { clusters, activities } = await getResults(raw);
+  const { clusters, activities, crossAccounts, accountsChecked } = await getResults(raw);
   const username = status.username;
   const supabase = await createClient();
   const [votes, userResult] = await Promise.all([getVotes(supabase, username), supabase.auth.getUser()]);
@@ -156,6 +157,11 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
             </div>
           )}
         </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Other accounts posting similar text ({crossAccounts.length})</h2>
+        <CrossAccounts accounts={crossAccounts} checked={accountsChecked} />
       </section>
     </div>
   );

@@ -33,7 +33,7 @@ GitHub (Events + Search + GraphQL, via a GitHub App)
 | GitHub App for API reads (replaces a personal token) | ✅ built; deploy needs the 3 `GITHUB_APP_*` env vars on Vercel |
 | Bot / not-bot votes (public, one per account per repo, RLS-enforced) | ✅ built |
 | Relationships list (repos with vote counts) | ✅ built |
-| Cross-account matching (same text from different accounts) | ⏳ planned (SQL function exists) |
+| Cross-account matching (same text from different accounts) | ✅ built (only accounts already looked up here can match) |
 
 Planning docs: [`spec.md`](spec.md) (decisions), [`plan.md`](plan.md) (steps + execution notes), [`todo.md`](todo.md),
 [`backlog.md`](backlog.md), [`research.md`](research.md) (prior art).
