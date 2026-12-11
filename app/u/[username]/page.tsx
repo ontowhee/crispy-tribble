@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ActivityList } from "@/components/activity-list";
 import { ClusterCard } from "@/components/cluster-card";
 import { GitHubSignInButton } from "@/components/github-sign-in-button";
+import { RelationshipsList } from "@/components/relationships-list";
 import { SiteHeader } from "@/components/site-header";
 import { VoteForm } from "@/components/vote-form";
 import { VotesList } from "@/components/votes-list";
@@ -9,6 +10,7 @@ import { VoteTally } from "@/components/vote-tally";
 import { GitHubError } from "@/lib/github";
 import { LookupError, getResults, runLookup } from "@/lib/lookup";
 import { createClient } from "@/lib/supabase/server";
+import { buildRelationships } from "@/lib/relationships";
 import { getVotes } from "@/lib/votes";
 
 export default function UserPage({ params }: PageProps<"/u/[username]">) {
@@ -82,6 +84,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
   const [votes, userResult] = await Promise.all([getVotes(supabase, username), supabase.auth.getUser()]);
   const voterName = userResult.data.user?.user_metadata?.user_name as string | undefined;
   const isSelf = voterName?.toLowerCase() === username;
+  const relationships = buildRelationships(activities, votes);
   const repoCount = new Set(activities.map((a) => a.repo)).size;
   const clustered = activities.filter((a) => a.clusterId).length;
 
@@ -132,6 +135,11 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
           </section>
         </>
       )}
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Repos this account was active in ({relationships.length})</h2>
+        <RelationshipsList rows={relationships} />
+      </section>
 
       <section>
         <h2 className="mb-3 text-xl font-semibold">Votes ({votes.length})</h2>

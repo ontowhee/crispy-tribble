@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 10 / 14 (Steps 10b and 11 done; Step 10's manual sign-in test on production still to be confirmed by the user)
+Steps done: 11 / 14 (Steps 10b, 11 and 12 done; Step 10's manual sign-in test on production still to be confirmed by the user)
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -552,6 +552,8 @@ action hidden inputs include value-less `$ACTION_REF_1` and HTML-escaped values.
 ```
 
 ---
+
+**EXEC NOTE (2026-12-11, Step 12 done):** lib/relationships.ts groups repos case-insensitively; vote-only repos show with 0 activities. Verified with a throwaway voter (✅/🚩 counts, vote-only row, GitHub links, sort order); reports table left empty.
 
 ## Section 5: Cross-account matching (Outcome 2)
 

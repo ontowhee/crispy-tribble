@@ -82,10 +82,10 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Verify: not-bot vote, bot vote, tally, duplicate, bad format, self-vote, signed-out; `npm run build`; commit
 
 ## Section 4: Relationships list, Outcome 4 (→ T+73)
-- [ ] Step 12: Repos the user was active in, with vote counts
-  - [ ] lib/relationships.ts (buildRelationships with bot / not-bot counts)
-  - [ ] components/relationships-list.tsx on the results page
-  - [ ] Verify: repo A ✅ 1, repo B 🚩 1; `npm run build`; commit
+- [x] Step 12: Repos the user was active in, with vote counts
+  - [x] lib/relationships.ts (buildRelationships with bot / not-bot counts)
+  - [x] components/relationships-list.tsx on the results page
+  - [x] Verify: repo A ✅ 1, repo B 🚩 1; `npm run build`; commit
 
 ## Section 5: Cross-account matching, Outcome 2 (→ T+80)
 - [ ] Step 13: "Other accounts posting similar text"
