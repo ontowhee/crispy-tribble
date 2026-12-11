@@ -10,7 +10,11 @@ import { GitHubError, getPublicEvents, getUser, getUserIssueComments, searchUser
 import { normalizeUsername } from "@/lib/username";
 
 // Debug view: what we fetched from GitHub for a user, before embedding/storage.
+// Development only: it is uncached, so in production anyone could burn the GitHub App's rate limit.
 export async function GET(_req: Request, ctx: RouteContext<"/api/lookup/[username]/raw">) {
+  if (process.env.NODE_ENV === "production") {
+    return Response.json({ error: "Not found" }, { status: 404 });
+  }
   const { username: raw } = await ctx.params;
   const username = normalizeUsername(raw);
   if (!username) {
