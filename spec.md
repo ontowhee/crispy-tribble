@@ -52,17 +52,19 @@ spam examples.)
   - Next.js 16.5.1 (App Router, TypeScript) from the existing starter. `proxy.ts` replaces
     middleware in this version; read `node_modules/next/dist/docs/` before writing Next code
     (per AGENTS.md).
-  - Supabase: Postgres + **pgvector** (`vector(1536)`), Supabase Auth with the **GitHub**
+  - Supabase: Postgres + **pgvector** (`vector(384)`), Supabase Auth with the **GitHub**
     provider, migrations through the Supabase CLI, `@supabase/ssr` and `@supabase/supabase-js`.
-  - Embeddings: **OpenAI `text-embedding-3-small`** (1536 dims) via the official `openai` npm
-    package, called from a Next.js server route.
+  - Embeddings: **Supabase built-in `gte-small`** (384 dims) in the Supabase Edge Function
+    `embed` (`supabase/functions/embed`), called from the Next.js server with a shared secret
+    (`EMBED_SECRET`). Batches of 4 texts, one call at a time (Edge Function worker limits).
+    Input truncated to 1,000 chars for embedding; the full text is still stored and shown.
   - GitHub REST API via plain `fetch` with a server-side `GITHUB_TOKEN` (fine-grained,
     public repositories, read-only).
   - UI: Tailwind + the shadcn/ui components already in the starter.
   - Hosting: **Vercel**, imported from the GitHub repo.
-- **Runner-up and why it lost:** Supabase built-in `gte-small` in an Edge Function.
-  It is all-Supabase and needs no key, but adds a Deno Edge Function deploy and timeout
-  batching. That is too risky for a first-timer in 90 minutes.
+- **Runner-up and why it lost:** OpenAI `text-embedding-3-small` from a Next.js route. It was
+  originally chosen, but the account has no credits and the budget is $0, so it was replaced
+  (2026-12-10). See Decisions.
 - Decided here, not revisited in the plan.
 
 ### Environment variables
@@ -71,7 +73,7 @@ spam examples.)
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | public key, protected by RLS |
 | `SUPABASE_SECRET_KEY` | server only | writes `activities` and `lookups` |
-| `OPENAI_API_KEY` | server only | embeddings |
+| `EMBED_SECRET` | server only + Supabase function secret | authorises calls to the `embed` Edge Function |
 | `GITHUB_TOKEN` | server only | GitHub API reads |
 
 Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.local`
@@ -86,14 +88,14 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
   `PullRequestReviewCommentEvent` (created). Text = title + "\n\n" + body for PRs and issues,
   or the comment body for comments. Trimmed and truncated to 2,000 chars. Drops text under
   20 chars. Fields: event id, type, author (lowercased), repo (`owner/repo`), text, url, created_at.
-- **Embedder** (server): `string[]` → `number[][]` via one batched OpenAI call. Only called for
+- **Embedder** (server): `string[]` → `number[][]` via the `embed` Edge Function (gte-small), in batches of 4. Only called for
   activities whose event id is not already stored.
 - **Lookup service** (server route or server action): orchestrates the cache check, fetch,
   parse, embed and upsert, then returns the clusters, cross-account matches and
   relationships for a username.
 - **Database** (Supabase migration):
   - `activities`: `id` (GitHub event id, text, primary key), `author`, `type`, `repo`, `text`,
-    `url`, `created_at`, `embedding vector(1536)`. RLS: public `select`; writes only through
+    `url`, `created_at`, `embedding vector(384)`. RLS: public `select`; writes only through
     the secret key.
   - `lookups`: `username` (pk, lowercased), `fetched_at`. RLS: public `select`; writes only
     through the secret key.
@@ -123,8 +125,8 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
 - "Near-identical" means **cosine similarity ≥ 0.92**.
 - Text under **20 characters** is never embedded or clustered.
 - Usernames are **lowercased** everywhere they are stored or compared.
-- **Cache:** if `lookups.fetched_at` is under **1 hour** old, serve from the database with no
-  GitHub or OpenAI calls. Otherwise refetch and upsert activities by event id
+- **Cache:** if `lookups.fetched_at` is under **10 minutes** old, serve from the database with no
+  GitHub or embedding calls. Otherwise refetch and upsert activities by event id
   (idempotent, so no duplicates).
 - **Known bots:** a login ending in `[bot]` or GitHub `type === "Bot"` short-circuits to
   "This is a GitHub App bot." Nothing is fetched beyond the user call, nothing is embedded
@@ -132,7 +134,7 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
 - **User not found** (GitHub 404): "User not found." Nothing is stored.
 - **No public text activity:** "No public activity in the last 90 days."
 - **No clusters:** "No repeated text found" plus the number of activities analysed.
-- **GitHub, OpenAI or rate-limit error:** a clear error message. Nothing partial is stored (embed
+- **GitHub, embedding-service or rate-limit error:** a clear error message. Nothing partial is stored (embed
   before writing, write the activities and the lookup together), and existing cached data is kept.
 - **Votes (rows in `reports`):** require sign-in. The verdict is `bot` or `not_bot`. The voted-on
   username must match GitHub's username format and `repo` must match `owner/repo`. Voting on
@@ -146,10 +148,10 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
   - A vote filed under someone else's identity (reporter id and username come from the
     server session, enforced by RLS `reporter_id = auth.uid()`; client-sent reporter fields
     are ignored).
-  - Server secrets (`SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`) reaching the browser.
+  - Server secrets (`SUPABASE_SECRET_KEY`, `EMBED_SECRET`, `GITHUB_TOKEN`) reaching the browser.
   - The same activity being embedded twice.
-- **Cost guard:** a hard OpenAI spending limit (e.g. $5) is set in the OpenAI dashboard. Together
-  with the cache and embed-only-new rules, that is the abuse protection for this unit.
+- **Cost guard:** embeddings are free (Supabase gte-small). The `embed` function rejects calls without
+  `EMBED_SECRET` and accepts at most 8 texts per call. The cache and embed-only-new rules limit GitHub usage.
 
 ## Validation
 - **Verification command:** `npm run build`. No automated tests in this unit (Vitest is in the backlog).
@@ -173,7 +175,7 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
   4. Relationships → after the votes in check 3, the user's repo list shows the ✅/🚩 counts on the
      voted repos.
 - **Edge checks:** a nonexistent username → "User not found." `dependabot[bot]` → bot message.
-  A second lookup within 1 hour is served from cache (no new rows, instant).
+  A second lookup within 10 minutes is served from cache (no new rows, instant).
 
 ## Available tooling
 **MCPs:**
@@ -194,6 +196,15 @@ Outcome checks on the deployed URL.
 - Decision: table `activities` (PRs, issues, comments, review comments). Supersedes: `pull_requests`.
 - Decision: emoji reactions are deferred (no per-user API and no text to embed).
 - Decision: results are shown as **cluster cards**. Supersedes: table layout.
+- Decision (2026-12-10, supersedes OpenAI embeddings): embeddings use Supabase `gte-small` (384 dims)
+  in the `embed` Edge Function, because there is no budget for OpenAI credits. Migration
+  `20261211041509_embedding_gte_small.sql` changes the column to `vector(384)`. A first lookup of
+  ~110 activities takes ~20 s (sequential batches of 4); later visits hit the cache. The OpenAI
+  spending-limit cost guard no longer applies; the function is protected by `EMBED_SECRET`.
+- Decision (2026-12-10, review in Step 7): with gte-small, unrelated texts score ~0.82 and
+  reworded spam ~0.97, so the 0.92 threshold must be re-tuned against real data in Step 7
+  (likely 0.95+).
+- Decision (2026-12-10): lookup cache is **10 minutes** (supersedes 1 hour): fresh enough, and still keeps page loads and post-vote refreshes fast and within the search limit of 30/min.
 - Decision: one server `GITHUB_TOKEN` for all lookups; lookups need no sign-in. The user-token
   variant is in the backlog.
 - Decision: reports are **votes** with a verdict `bot` / `not_bot`, and the page shows counts of
@@ -206,7 +217,7 @@ Outcome checks on the deployed URL.
 - Decision: the heuristic signals (account age, merge rate, heatmap) are cut (backlog).
 - Decision: no automated tests; `npm run build` + manual checks.
 - Decision: fetch up to 300 events (3 pages); 2,000-char text cap; 20-char minimum; 0.92 threshold;
-  1-hour cache. (review at next review: tune the threshold against demo accounts)
+  10-minute cache. (review at next review: tune the threshold against demo accounts)
 - Decision: a cluster needs ≥ 2 activities; single-repo clusters are still shown, with the repo
   count displayed. (review at next review)
 - Decision: the product name is **"Bot Or Not?"**: the site title, header and GitHub OAuth app name.

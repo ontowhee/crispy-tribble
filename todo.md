@@ -38,11 +38,12 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] lib/github.ts, lib/activities.ts, lib/bots.ts, lib/username.ts
   - [x] app/api/lookup/[username]/raw/route.ts
   - [x] Verify: JSON matches github.com; not-found + bot cases; `npm run build`; commit
-- [ ] Step 6: Embed + store with the 1-hour cache
-  - [ ] `npm install openai server-only`
-  - [ ] lib/supabase/admin.ts, lib/embed.ts, lib/lookup.ts (runLookup)
-  - [ ] app/api/lookup/[username]/route.ts
-  - [ ] Verify: rows stored; cache hit within 1h; only new items embedded; no partial writes on error; commit
+- [x] Step 6: Embed + store with the 10-minute cache
+  - [x] `npm install server-only` (OpenAI replaced by the Supabase gte-small `embed` Edge Function)
+  - [x] lib/supabase/admin.ts, lib/embed.ts, lib/lookup.ts (runLookup), supabase/functions/embed
+  - [x] app/api/lookup/[username]/route.ts
+  - [x] Verify: rows stored; cache hit within 10 min; only new items embedded; no partial writes on error; commit
+  - [ ] **YOU:** add `EMBED_SECRET` (copy from .env.local) to Vercel env vars; OPENAI_API_KEY can be deleted
 - [ ] Step 7: Clustering
   - [ ] lib/cluster.ts (union-find, ≥2 items, activityId → clusterId)
   - [ ] getResults: all activities newest first + similar_pairs RPC; SIMILARITY_THRESHOLD = 0.92

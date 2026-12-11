@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 5 / 14
+Steps done: 6 / 14
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -250,20 +250,20 @@ GitHub), plus 98 PRs from search = 136 activities, 18 repos. Fixture counts drif
 re-checking. Not exercised: the wrong-GITHUB_TOKEN error path (would require editing the user's .env.local while their dev server runs).
 The user's own `next dev` is running on :3000; use it (hot reload), don't start another.
 
-### Step 6: Embed + store with the 1-hour cache
+### Step 6: Embed + store with the 10-minute cache
 
 ```text
 1. RED (manual): expectations
    - First GET /api/lookup/<user> → activities rows appear in the Supabase Table Editor with
      embeddings, plus a lookups row with fetched_at ≈ now.
-   - Second GET within 1 hour → responds noticeably faster; no new OpenAI call (log line
+   - Second GET within 10 minutes → responds noticeably faster; no new OpenAI call (log line
      "cache hit" in the dev server terminal).
    - After deleting the lookups row and fetching again → activities already stored are NOT
      re-embedded (log "embedding N new of M").
 2. Document:
    - Header comment in lib/lookup.ts: cache rule, embed-only-new rule, embed-before-write rule.
 3. GREEN:
-   - `npm install openai server-only`
+   - `npm install server-only` (EXEC: OpenAI replaced by the Supabase `embed` Edge Function, see note above Step 7)
    - lib/supabase/admin.ts (server-only): createAdminClient() using createClient from
      @supabase/supabase-js with NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SECRET_KEY,
      auth: { persistSession: false }.
@@ -271,7 +271,7 @@ The user's own `next dev` is running on :3000; use it (hot reload), don't start 
      openai.embeddings.create({ model: "text-embedding-3-small", input: texts }) call
      (return [] for empty input).
    - lib/lookup.ts (server-only): runLookup(username):
-     a) lowercase; if a lookups row is < 1h old → return { cached: true }.
+     a) lowercase; if a lookups row is < 10 min old → return { cached: true }.
      b) getUser → not found / bot short-circuit (store nothing).
      c) getPublicEvents → parseEvents; if no activities → upsert lookups, return { empty: true }.
      d) select the ids already in activities; embed only the new ones.
@@ -285,6 +285,15 @@ The user's own `next dev` is running on :3000; use it (hot reload), don't start 
 7. Update documentation: none.
 8. Verify: Table Editor check + `npm run build`. Commit + push.
 ```
+
+**EXEC NOTE (2026-12-10, Step 6 done):** Embeddings switched from OpenAI (no credits, $0 budget) to Supabase gte-small in the
+`embed` Edge Function (384 dims; migration 20261211041509). Deploy with `npx supabase functions deploy embed --use-api --no-verify-jwt --yes`
+(no Docker). Auth: header `x-embed-secret` = EMBED_SECRET (in .env.local and `supabase secrets`). Limits found: batches of ≥12 texts → 546
+(CPU); 2+ parallel calls → 546 (memory), so lib/embed.ts runs batches of 4 sequentially with one retry (~0.75 s per batch; gaearon's 109
+activities took ~38 s including compile). Verified: 109 rows, 384 dims; cache hit 0.14 s; after expiry 'embedding 0 new of 109'; not-found,
+bot and invalid write nothing; two real embedding failures (OpenAI 429, function 503) wrote zero rows.
+**Step 7 threshold:** gte-small scores unrelated texts ~0.82 and reworded spam ~0.97. Calibrate SIMILARITY_THRESHOLD on gaearon's stored
+data before trusting 0.92 (expect 0.95+). Use `npm run lint` (now ignores .next/); one pre-existing starter error in tailwind.config.ts.
 
 ### Step 7: Clustering
 
