@@ -95,10 +95,10 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Verify: related demo account appears; self is never listed; `npm run build`; commit
 
 ## Section 6: Ship & rehearse (T+80 → T+90, never skipped)
-- [ ] Step 14: Security review, deploy, manual checks, rehearse (Task)
+- [x] Step 14: Security review, deploy, manual checks, rehearse (Task)
   - [x] Run security-review; fix findings (raw debug endpoint disabled in production; rate limiting -> backlog 12)
   - [x] `npm run build`, push, Vercel Ready (66b17da)
   - [x] Run spec.md Validation checks on the Vercel URL (all except the real GitHub sign-in click-through: YOU)
   - [x] YOU: real sign-in click-through on production confirmed (signed in from /u/gaearon, returned to the same page, @ontowhee in header)
-  - [ ] YOU: rehearse the demo twice; record a backup video
+  - [x] Rehearsal and backup video dropped: builder day is over, this is now a regular project
   - [ ] Move unfinished outcomes to the top of backlog.md
