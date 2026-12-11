@@ -96,8 +96,8 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
 
 ## Section 6: Ship & rehearse (T+80 → T+90, never skipped)
 - [ ] Step 14: Security review, deploy, manual checks, rehearse (Task)
-  - [ ] Run security-review; fix findings
-  - [ ] `npm run build`, push, Vercel Ready
-  - [ ] Run all spec.md Validation checks on the Vercel URL
-  - [ ] Rehearse twice; record a backup video
+  - [x] Run security-review; fix findings (raw debug endpoint disabled in production; rate limiting -> backlog 12)
+  - [x] `npm run build`, push, Vercel Ready (66b17da)
+  - [x] Run spec.md Validation checks on the Vercel URL (all except the real GitHub sign-in click-through: YOU)
+  - [ ] YOU: real sign-in click-through on production (/u/gaearon -> sign in -> back with @ontowhee -> vote on someone else -> sign out); rehearse the demo twice; record a backup video
   - [ ] Move unfinished outcomes to the top of backlog.md
