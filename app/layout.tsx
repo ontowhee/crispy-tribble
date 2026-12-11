@@ -9,8 +9,8 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Bot Or Not?",
-  description: "See a GitHub user's public activity in one place and spot copy-pasted bot spam.",
+  title: "Hopefully Human Changelog",
+  description: "Someone's open-source work and communication in one place, with copy-paste bot detection.",
 };
 
 const geistSans = Geist({

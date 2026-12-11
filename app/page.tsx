@@ -26,10 +26,11 @@ export default function Home() {
       <SiteHeader showSearch={false} />
       <div className="w-full max-w-3xl flex flex-col items-center gap-8 text-center px-5 py-16">
         <p className="text-sm text-muted-foreground">Supabase Builder Day 2026</p>
-        <h1 className="text-5xl font-bold tracking-tight">Bot Or Not? 🤖</h1>
+        <h1 className="text-5xl font-bold tracking-tight">Hopefully Human Changelog</h1>
         <p className="text-lg text-muted-foreground max-w-xl">
-          Maintainers are drowning in AI-generated and copy-paste PRs and comments. Look up a
-          GitHub user to see all their recent public activity in one place and spot templated spam.
+          Someone&apos;s open-source work and communication, in one place. Look up a GitHub user to read
+          their PRs, issues and comments, and see whether any of it is copy-pasted bot spam. Built for
+          maintainers triaging contributors and hiring managers reviewing candidates.
         </p>
         <SearchForm />
         <p className="text-xs text-muted-foreground">

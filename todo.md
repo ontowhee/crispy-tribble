@@ -1,4 +1,4 @@
-# Todo: Bot Or Not?
+# Todo: Hopefully Human Changelog
 
 Vercel URL: https://crispy-tribble-one.vercel.app
 Demo accounts: _(fill in at Step 9)_
@@ -68,6 +68,13 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [ ] Update components/auth-button.tsx to show @username
   - [ ] Delete the email/password pages, forms and app/protected; remove dead links
   - [ ] Verify: sign-in works on localhost + Vercel; open-redirect blocked; commit
+- [ ] Step 10b: Read GitHub with a GitHub App instead of a personal token (Task)
+  - [x] **YOU:** create GitHub App "Hopefully Human Changelog reader" (no webhook, no extra permissions), private key, install on your account
+  - [x] Spike: installation token works for users, events, search AND GraphQL issueComments (incl. django)
+  - [x] lib/github.ts uses @octokit/auth-app installation tokens; env GITHUB_APP_ID / _INSTALLATION_ID / _PRIVATE_KEY
+  - [x] Remove GITHUB_TOKEN locally and from .env.example
+  - [ ] **YOU:** add GITHUB_APP_ID / _INSTALLATION_ID / _PRIVATE_KEY to Vercel, delete GITHUB_TOKEN there, revoke the old personal token on GitHub; then push + redeploy
+  - [x] Verify locally: ontowhee 48 comments incl. django; [ ] build; [ ] live lookup works; [ ] commit
 - [ ] Step 11: Vote form (bot / not bot), tally + votes list
   - [ ] lib/reports.ts (validateVote, tally)
   - [ ] app/u/[username]/actions.ts (session client, RLS, 23505 → "already voted" message)

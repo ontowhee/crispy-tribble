@@ -1,128 +1,129 @@
-# Bot Or Not? 🤖
+# Hopefully Human Changelog
 
-Look up a GitHub user to see all their recent public activity in one place and spot copy-pasted bot spam.
+*Someone's open-source work and communication, in one place.*
+
+Look up a GitHub user to read their recent public PRs, issues and comments together, with the original text, and
+see whether any of it is copy-pasted bot spam. Built for maintainers triaging contributors and for hiring managers
+reviewing a candidate's open-source work. Shows **signals, not verdicts**.
+
 Live: https://crispy-tribble-one.vercel.app
 
-## Run locally
+## How it works
 
-1. `cp .env.example .env.local` and fill in: Supabase URL + publishable key + secret key, a read-only GitHub
-   token (`GITHUB_TOKEN`) and `EMBED_SECRET` (any long random string).
-2. `npx supabase db push --remote`, then `npx supabase secrets set EMBED_SECRET=...` and
-   `npx supabase functions deploy embed --use-api --no-verify-jwt`.
-3. `npm install && npm run dev`, then open http://localhost:3000 and look up a GitHub username.
-
-How it works: GitHub Events + Search API → Supabase Edge Function (gte-small embeddings) → Postgres/pgvector
-→ copy-paste clusters (cosine similarity ≥ 0.96). Planning docs: `spec.md`, `plan.md`, `todo.md`.
-
----
-
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
-
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
-
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
-
-## Features
-
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
-
-## Demo
-
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
-
-## Deploy to Vercel
-
-Vercel deployment will guide you through creating a Supabase account and project.
-
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
-
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
-
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
-
-## Clone and run locally
-
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
-
-2. Create a Next.js app using the Supabase Starter template npx command
-
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```
+GitHub (Events + Search + GraphQL, via a GitHub App)
+   → Next.js server: parse into "activities" (PRs, issues, comments), dedupe by GitHub id
+   → Supabase Edge Function `embed` (built-in gte-small model, 384 dims)
+   → Postgres + pgvector (`activities`, `lookups`, `reports`)
+   → clustering: near-identical texts (cosine similarity ≥ 0.96) become "copy-paste clusters"
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+- Lookups are public. Results are cached in Postgres for 10 minutes; only *new* activities are ever embedded.
+- The app is **read-only toward GitHub**: public data only, a GitHub App with no permissions beyond default
+  read-only Metadata, and no writes.
+- Sign in with GitHub (Supabase Auth) is for voting. Votes are public, and Row Level Security guarantees a user can
+  only vote as themselves.
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+## Status
 
-5. You can now run the Next.js local development server:
+| Feature | State |
+|---|---|
+| Activity list (full original text) + copy-paste cluster cards | ✅ built |
+| Sign in with GitHub | ✅ built |
+| GitHub App for API reads (replaces a personal token) | ✅ built; deploy needs the 3 `GITHUB_APP_*` env vars on Vercel |
+| Bot / not-bot votes, relationships list | ⏳ next (schema + RLS already in the database) |
+| Cross-account matching (same text from different accounts) | ⏳ planned (SQL function exists) |
 
-   ```bash
-   npm run dev
-   ```
+Planning docs: [`spec.md`](spec.md) (decisions), [`plan.md`](plan.md) (steps + execution notes), [`todo.md`](todo.md),
+[`backlog.md`](backlog.md), [`research.md`](research.md) (prior art).
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+## Stack
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+Next.js 16 (App Router, Cache Components) · Supabase (Postgres, pgvector, Edge Functions, Auth, RLS) · Tailwind + shadcn/ui ·
+Vercel. Started from the official Next.js + Supabase starter kit.
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+## Setup from scratch
 
-## Feedback and issues
+You need: Node 22+, a Supabase project, a GitHub account, a Vercel account.
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+### 1. Supabase project and database
+```bash
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push --remote --yes        # applies supabase/migrations/* (pgvector, tables, RLS, functions)
+```
+Copy the project URL, publishable key and a secret key from Project Settings → API Keys.
 
-## More Supabase examples
+### 2. Embedding Edge Function
+Embeddings are free: Supabase's built-in `gte-small` model runs in `supabase/functions/embed`.
+```bash
+EMBED_SECRET=$(openssl rand -hex 32)       # also put this in .env.local
+npx supabase secrets set EMBED_SECRET=$EMBED_SECRET --yes
+npx supabase functions deploy embed --use-api --no-verify-jwt --yes   # --use-api: no Docker needed
+```
+The function rejects calls without the `x-embed-secret` header. Limits found by testing: at most 4 texts per call
+and one call at a time (larger or parallel calls fail with 546/503), which `lib/embed.ts` respects.
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+### 3. GitHub App (server-side API reads)
+GitHub → Settings → Developer settings → GitHub Apps → New:
+- Name e.g. `Hopefully Human Changelog reader`, homepage = your site, **Webhook: unchecked**, no permissions beyond
+  the default read-only Metadata, "Only on this account".
+- Note the **App ID**, **Generate a private key** (downloads a `.pem`), then **Install App** on your account and note
+  the **installation ID** (the number in `…/settings/installations/<id>`).
+- Put in `.env.local`: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, and
+  `GITHUB_APP_PRIVATE_KEY=$(base64 -i key.pem | tr -d '\n')`. Keep the `.pem` out of the repo (`*.pem` is gitignored).
+
+Why an App and not a personal token: some organizations (e.g. `django`) block fine-grained personal tokens from the API
+even for public data; a GitHub App isn't affected, isn't tied to a person, and gets the same rate limits.
+
+### 4. Sign in with GitHub (Supabase Auth)
+- GitHub → Developer settings → **OAuth Apps** → New: homepage = your site, callback URL
+  `https://<project-ref>.supabase.co/auth/v1/callback`.
+- Supabase → Authentication → Providers → GitHub: enable, paste the client ID and secret.
+- Supabase → Authentication → URL Configuration: Site URL = your production URL; add redirect URLs
+  `http://localhost:3000/**` and `https://<your-vercel-domain>/**`.
+
+Sign-in requests no extra scopes. It works on localhost and the production domain only (the redirect allow-list).
+
+### 5. Environment variables
+| Variable | Used for |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client (safe in the browser) |
+| `SUPABASE_SECRET_KEY` | server-only writes to `activities` / `lookups` |
+| `EMBED_SECRET` | authorises calls to the `embed` Edge Function |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | GitHub App auth (key = base64 PEM) |
+
+Never give a secret the `NEXT_PUBLIC_` prefix. See `.env.example`.
+
+### 6. Run locally
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm run lint
+```
+A first lookup of a busy account takes 20–60 s (embedding); repeat visits within 10 minutes are instant.
+
+### 7. Deploy to Vercel
+Import the GitHub repo at vercel.com/new (Next.js is detected), add every variable above under Settings →
+Environment Variables (Production), and deploy. Every push to `main` redeploys. Env var changes only apply to **new**
+deployments, so redeploy after editing them. When pasting a secret, make sure there is no trailing space or newline.
+Share the **production** domain (the one without a hash in it); per-deployment and branch URLs sit behind Vercel's login.
+
+## Things we learned (so you don't have to)
+
+- **GitHub trimmed PR events:** `PullRequestEvent` payloads no longer include title, body or link, so PRs come from the
+  Search API (newest 100). Comments come from the Events API (only the last 90 days / 300 events) **plus** GraphQL
+  `issueComments` (newest 100, no time limit). Ids are GitHub object ids so the sources dedupe.
+- **Events pages can be short** (99 items with more on the next page): stop only on an empty page.
+- **gte-small similarity is compressed:** unrelated texts score ~0.82, related-but-different PRs up to ~0.95, reworded
+  spam ~0.97. The threshold is 0.96 (0.92 chained unrelated PRs into one giant cluster).
+- **Supabase's API caps responses at 1,000 rows**, which silently truncated pairwise results; clustering uses
+  `similar_neighbors` (one row per activity).
+- **Migrations:** the CLI defaults to a local Docker stack; use `--remote`. Agent/CI runs need `--yes`.
+- **Next.js 16:** `middleware` is now `proxy.ts`; dynamic `params` are Promises and, with Cache Components, must be read
+  inside `<Suspense>`.
+
+## Credits
+
+Based on the [Next.js and Supabase Starter Kit](https://github.com/vercel/next.js/tree/canary/examples/with-supabase).
+Built at Supabase Builder Day 2026.

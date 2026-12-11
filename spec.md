@@ -1,4 +1,4 @@
-# Bot Or Not? (Supabase Builder Day 2026)
+# Hopefully Human Changelog (Supabase Builder Day 2026)
 
 ## Starting Context
 > "building from scratch. Never used supabase before. Never used nextjs. Never used github api. Never deployed to vercel."
@@ -12,14 +12,15 @@
 - Discovery research and prior art: see `research.md`.
 
 ## Goal
-A web app where open-source maintainers look up a GitHub username and see that user's
-recent public writing (PRs, issues, comments) grouped into clusters of near-identical text
+A web app where open-source maintainers and hiring managers look up a GitHub username and
+see that user's recent public writing (PRs, issues, comments) grouped into clusters of near-identical text
 using pgvector, plus a recent activity list. It also shows other accounts posting the same
 text and "bot" / "not bot" votes from signed-in maintainers, so maintainers can spot
 copy-paste bot spam and bot farms, and see which accounts others have already assessed.
 
 ## Audience
-Open-source maintainers who want to judge whether a contributor is a bot. Public website;
+Open-source maintainers who want to judge whether a contributor is a bot, and hiring managers who want
+to review a candidate's open-source work and communication. Public website;
 lookups need no account, and voting requires GitHub sign-in.
 
 ## Outcomes
@@ -74,7 +75,7 @@ spam examples.)
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | public key, protected by RLS |
 | `SUPABASE_SECRET_KEY` | server only | writes `activities` and `lookups` |
 | `EMBED_SECRET` | server only + Supabase function secret | authorises calls to the `embed` Edge Function |
-| `GITHUB_TOKEN` | server only | GitHub API reads |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | server only | GitHub App installation token for GitHub API reads (key = base64 PEM) |
 
 Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.local`
 (gitignored) locally and in Vercel Project → Settings → Environment Variables.
@@ -148,7 +149,7 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
   - A vote filed under someone else's identity (reporter id and username come from the
     server session, enforced by RLS `reporter_id = auth.uid()`; client-sent reporter fields
     are ignored).
-  - Server secrets (`SUPABASE_SECRET_KEY`, `EMBED_SECRET`, `GITHUB_TOKEN`) reaching the browser.
+  - Server secrets (`SUPABASE_SECRET_KEY`, `EMBED_SECRET`, `GITHUB_APP_PRIVATE_KEY`) reaching the browser.
   - The same activity being embedded twice.
 - **Cost guard:** embeddings are free (Supabase gte-small). The `embed` function rejects calls without
   `EMBED_SECRET` and accepts at most 8 texts per call. The cache and embed-only-new rules limit GitHub usage.
@@ -223,7 +224,11 @@ Outcome checks on the deployed URL.
   10-minute cache. (review at next review: tune the threshold against demo accounts)
 - Decision: a cluster needs ≥ 2 activities; single-repo clusters are still shown, with the repo
   count displayed. (review at next review)
-- Decision: the product name is **"Bot Or Not?"**: the site title, header and GitHub OAuth app name.
+- Decision (2026-12-11, supersedes "Bot Or Not?"): the product name is **"Hopefully Human Changelog"** (short form "HH Changelog"),
+  tagline "Someone's open-source work and communication, in one place." Used for the site title, header and GitHub apps.
+- Decision (2026-12-11): hiring managers are a second audience. No behavior change yet. Review checkpoint: bot/not-bot votes and
+  copy-paste clusters shown on a candidate's page could unfairly hurt a human, so decide whether votes should be hidden or reworded
+  for that use case before promoting it. (review at next review)
 - Decision: the starter's email/password auth pages and tutorial components are removed; GitHub
   is the only sign-in. (review at next review)
 - Decision: report `repo` is format-checked only, not verified against GitHub. No extra API calls.
@@ -239,6 +244,10 @@ Outcome checks on the deployed URL.
   use GitHub's own object ids so both sources dedupe: `comment-<id>`, `review-comment-<id>`, `issue-<id>`, `pr-<id>`.
 - Decision (2026-12-11): `GITHUB_TOKEN` is a **classic token with no scopes** (still read-only, public data only), because
   some orgs (e.g. django) block fine-grained tokens from GraphQL. Supersedes the fine-grained token.
+- Decision (2026-12-11, supersedes the classic-token decision): server-side GitHub reads use a **GitHub App installation
+  token** (app "Hopefully Human Changelog reader", no webhook, default read-only Metadata permission only), not a personal token: not
+  tied to a person, not affected by org personal-token policies (django), and GitHub's recommended integration type. Sign-in
+  stays on the existing OAuth App. Env: GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY (base64 PEM).
 - Decision (2026-12-11): inline review comments older than the Events window and review summaries are not fetched (backlog).
 - Decision: the Events API's 300-event cap may cover only days for active users, so the UI says
   "N most recent public activities", not "last 90 days".

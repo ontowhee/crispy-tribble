@@ -10,6 +10,6 @@ Deferred increments, in priority order. Remove items when a unit delivers them.
 6. Edit or delete your own votes (e.g. change bot ↔ not bot); moderation and appeals.
 7. Emoji reactions as an activity signal.
 8. Code-diff analysis of PRs.
-9. Distribution as a GitHub App, Action or webhook (live PR monitoring).
+9. Live PR monitoring via webhooks: extend the "Hopefully Human Changelog reader" GitHub App (Step 10b) with webhooks / installs on repos.
 10. An overall "bot likelihood" verdict or score.
 11. Older inline PR review comments and review summaries (PullRequestReview bodies) as activities.

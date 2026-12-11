@@ -8,7 +8,8 @@ export function SiteHeader({ showSearch = true }: { showSearch?: boolean }) {
     <header className="w-full border-b">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="font-bold whitespace-nowrap">
-          Bot Or Not? 🤖
+          <span className="hidden sm:inline">Hopefully Human Changelog</span>
+          <span className="sm:hidden">HH Changelog</span>
         </Link>
         <div className="flex items-center gap-3">
           {showSearch && <SearchForm compact />}

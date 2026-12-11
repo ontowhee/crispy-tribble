@@ -1,4 +1,4 @@
-# Plan: Bot Or Not?
+# Plan: Hopefully Human Changelog
 
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
@@ -441,6 +441,44 @@ configured in Step 2.
 7. Update documentation: none.
 8. Verify: sign in on localhost; `npm run build`; commit + push; sign in on the Vercel URL.
 ```
+
+### Step 10b: Read GitHub with a GitHub App instead of a personal token (Task)
+
+**NOTE:** Replaces the personal `GITHUB_TOKEN` (fine-grained tokens are blocked by orgs such as django). Sign-in keeps
+using the existing OAuth App; this app is only for the server's read-only API calls. Test GraphQL `user.issueComments`
+with the installation token FIRST: it is the one call apps may be restricted on.
+
+```text
+1. Scope:
+   - Artifact(s): GitHub App "Hopefully Human Changelog reader" (user creates it); lib/github.ts; .env.local; .env.example; Vercel env
+   - Desired end state: every GitHub request uses a short-lived installation token; GITHUB_TOKEN is removed.
+2. Tooling:
+   - External: browser (GitHub, Vercel), npm
+3. Do the work:
+   - USER: github.com → Settings → Developer settings → GitHub Apps → New GitHub App:
+     name "Hopefully Human Changelog reader", homepage https://crispy-tribble-one.vercel.app, Webhook "Active" UNCHECKED,
+     Permissions: none beyond the default read-only Metadata, "Only on this account" → Create.
+     Note the App ID; Generate a private key (.pem download); Install App → on your own account → note the
+     installation id from the URL (…/settings/installations/<id>).
+   - Spike: mint an installation token and call the 4 endpoints (users, events, search, GraphQL issueComments for
+     ontowhee incl. django comments). Stop and report if GraphQL is refused.
+   - `npm install @octokit/auth-app`; lib/github.ts: getToken() via createAppAuth({ appId, privateKey,
+     installationId }) → auth({ type: "installation" }) (cached until expiry); ghGet and the GraphQL call use it.
+   - Env: GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY (PEM base64-encoded on one line,
+     decoded in code). Remove GITHUB_TOKEN from .env.local, .env.example and Vercel.
+4. Verify:
+   - /api/lookup/ontowhee/raw shows ~48 comments incl. django/django ones; sindresorhus counts unchanged.
+   - No personal token left: `grep -rn GITHUB_TOKEN app lib` is empty. `npm run build` exits 0.
+   - Live: a fresh lookup on https://crispy-tribble-one.vercel.app works after the Vercel env update + redeploy.
+5. Document:
+   - spec.md Decisions (supersedes the classic-token decision); README "Run locally" env list.
+```
+
+**EXEC NOTE (2026-12-11, Step 10b built locally):** GitHub App "Hopefully Human Changelog reader" works for users, events, search and
+GraphQL issueComments (ontowhee: 48/48 comments readable incl. 34 on django, 0 errors; limits 5000/5000/30 per min). JWT issuer = App ID
+(@octokit/auth-app `appId`); Client ID unused. Env: GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY (base64 PEM).
+The .pem lives in the repo root (gitignored via *.pem); move it out of the repo. Do NOT push before Vercel has the 3 vars, or live
+lookups break.
 
 ### Step 11: Vote form (bot / not bot), tally + votes list
 

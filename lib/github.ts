@@ -1,9 +1,39 @@
 import "server-only";
+import { createAppAuth } from "@octokit/auth-app";
 import type { RawEvent, RawGraphQLComment, RawSearchItem } from "./activities";
 
-// Read-only GitHub client. Only GET requests: this app never writes to GitHub.
+// Read-only GitHub client. This app never writes to GitHub: every call is a GET, except the single
+// GraphQL read query (GraphQL always uses POST). Auth is a GitHub App installation token (not a personal
+// token): the app has no permissions beyond default read-only Metadata, and it is not subject to orgs'
+// personal-access-token policies (e.g. django).
 
 const API = "https://api.github.com";
+
+// One auth instance per server process: @octokit/auth-app caches the 1-hour installation token and
+// refreshes it shortly before it expires.
+let appAuth: ReturnType<typeof createAppAuth> | undefined;
+
+async function getToken(): Promise<string> {
+  const { GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY } = process.env;
+  if (!GITHUB_APP_ID || !GITHUB_APP_INSTALLATION_ID || !GITHUB_APP_PRIVATE_KEY) {
+    throw new GitHubError(
+      "GitHub App credentials are missing (GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY).",
+      500,
+    );
+  }
+  appAuth ??= createAppAuth({
+    appId: GITHUB_APP_ID,
+    installationId: GITHUB_APP_INSTALLATION_ID,
+    // base64 of the .pem so it fits in one env var
+    privateKey: Buffer.from(GITHUB_APP_PRIVATE_KEY, "base64").toString("utf8"),
+  });
+  try {
+    const { token } = await appAuth({ type: "installation" });
+    return token;
+  } catch {
+    throw new GitHubError("Couldn't authenticate as the GitHub App (check its credentials).", 401);
+  }
+}
 
 export class GitHubError extends Error {
   constructor(
@@ -15,11 +45,12 @@ export class GitHubError extends Error {
 }
 
 async function ghGet(path: string): Promise<Response> {
+  const token = await getToken();
   const res = await fetch(`${API}${path}`, {
     method: "GET",
     cache: "no-store",
     headers: {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
     },
@@ -33,7 +64,7 @@ async function ghGet(path: string): Promise<Response> {
     throw new GitHubError("GitHub rate limit reached. Try again in a few minutes.", res.status);
   }
   if (res.status === 401) {
-    throw new GitHubError("GitHub rejected the server's token (check GITHUB_TOKEN).", 401);
+    throw new GitHubError("GitHub rejected the app's token (check the GitHub App credentials).", 401);
   }
   throw new GitHubError(`GitHub request failed (${res.status}).`, res.status);
 }
@@ -84,11 +115,12 @@ export async function searchUserPRs(username: string): Promise<RawSearchItem[]> 
  * Orgs that block this token return per-node errors: those nodes come back null and are skipped.
  */
 export async function getUserIssueComments(username: string): Promise<RawGraphQLComment[]> {
+  const token = await getToken();
   const res = await fetch(`${API}/graphql`, {
     method: "POST", // GraphQL always uses POST; this is a read-only query, never a mutation
     cache: "no-store",
     headers: {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -103,7 +135,7 @@ export async function getUserIssueComments(username: string): Promise<RawGraphQL
     }),
   });
   if (res.status === 401) {
-    throw new GitHubError("GitHub rejected the server's token (check GITHUB_TOKEN).", 401);
+    throw new GitHubError("GitHub rejected the app's token (check the GitHub App credentials).", 401);
   }
   if (!res.ok) throw new GitHubError(`GitHub GraphQL request failed (${res.status}).`, res.status);
   const json = await res.json();
