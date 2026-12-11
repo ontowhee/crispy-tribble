@@ -3,10 +3,6 @@
 Look up a GitHub user to see all their recent public activity in one place and spot copy-pasted bot spam.
 Live: https://crispy-tribble-one.vercel.app
 
-> **Built at Supabase Builder Day 2026.** The first two commits (6:15 and 6:20 pm PST) are the unmodified
-> Next.js + Supabase starter, created while setting up accounts before kickoff. All Bot Or Not? code was
-> written after the 6:46 pm start: see commits from `d5557ff` (7:56 pm) onward.
-
 ## Run locally
 
 1. `cp .env.example .env.local` and fill in: Supabase URL + publishable key + secret key, a read-only GitHub

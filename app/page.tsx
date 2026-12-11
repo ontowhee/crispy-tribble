@@ -1,4 +1,5 @@
 import { SearchForm } from "@/components/search-form";
+import { SiteHeader } from "@/components/site-header";
 
 const steps = [
   {
@@ -21,8 +22,9 @@ const steps = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center px-5 py-16">
-      <div className="w-full max-w-3xl flex flex-col items-center gap-8 text-center">
+    <main className="min-h-screen flex flex-col items-center">
+      <SiteHeader showSearch={false} />
+      <div className="w-full max-w-3xl flex flex-col items-center gap-8 text-center px-5 py-16">
         <p className="text-sm text-muted-foreground">Supabase Builder Day 2026</p>
         <h1 className="text-5xl font-bold tracking-tight">Bot Or Not? 🤖</h1>
         <p className="text-lg text-muted-foreground max-w-xl">

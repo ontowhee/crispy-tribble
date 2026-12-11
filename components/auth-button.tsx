@@ -1,29 +1,19 @@
-import Link from "next/link";
-import { Button } from "./ui/button";
 import { createClient } from "@/lib/supabase/server";
+import { GitHubSignInButton } from "./github-sign-in-button";
 import { LogoutButton } from "./logout-button";
 
+/** Header sign-in state. Reads cookies, so render it inside <Suspense>. */
 export async function AuthButton() {
   const supabase = await createClient();
-
-  // You can also use getUser() which will be slower.
   const { data } = await supabase.auth.getClaims();
+  const githubName = data?.claims?.user_metadata?.user_name as string | undefined;
 
-  const user = data?.claims;
-
-  return user ? (
-    <div className="flex items-center gap-4">
-      Hey, {user.email}!
+  return data?.claims ? (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="whitespace-nowrap">@{githubName ?? "signed in"}</span>
       <LogoutButton />
     </div>
   ) : (
-    <div className="flex gap-2">
-      <Button asChild size="sm" variant={"outline"}>
-        <Link href="/auth/login">Sign in</Link>
-      </Button>
-      <Button asChild size="sm" variant={"default"}>
-        <Link href="/auth/sign-up">Sign up</Link>
-      </Button>
-    </div>
+    <GitHubSignInButton />
   );
 }

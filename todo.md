@@ -56,7 +56,7 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Remove starter hero/tutorial/deploy components; update layout metadata
   - [x] README quick section
   - [x] Verify: all states render; `<b>hi</b>` shows literally; `npm run build`; commit; check on Vercel
-- [ ] Step 9: Demo accounts + threshold check (Task, max 5 min)
+- [ ] SKIPPED for now (user chose Step 10 first; threshold part done in Step 7): Step 9: Demo accounts + threshold check (Task, max 5 min)
   - [ ] Find 2–3 spam-pattern accounts (optional; normal accounts also demo fine); pre-load on Vercel
   - [ ] Adjust the threshold if needed (0.88–0.95); note it in spec.md
   - [ ] Write the demo usernames at the top of this file
