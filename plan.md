@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 4 / 14
+Steps done: 5 / 14
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -237,6 +237,18 @@ from any path except `/`, `/login*` and `/auth*`, which would block public looku
 7. Update documentation: none beyond the header comment.
 8. Verify: compare the JSON with github.com for your own account; `npm run build` exits 0. Commit + push.
 ```
+
+**EXEC NOTE (2026-12-10):** PullRequestEvent payloads no longer carry title/body/html_url. Per the user's decision, PRs come from
+one Search API call (`search/issues?q=author:<u>+type:pr`, newest 100), id `pr-<id>`, repo from repository_url. lib/github.ts gets
+searchUserPRs(); lib/activities.ts gets parsePRs(). Comments/issues still come from events. Fixture: sindresorhus = 38 comment/issue
+activities across 14 repos (from raw events at the time of the check), plus PRs from search. ontowhee has only 1 public event (a fork),
+so it is not a useful fixture.
+
+**EXEC NOTE (2026-12-10, Step 5 done):** GitHub's events pages can be short (page 2 returned 99 while page 3 had 100), so
+getPublicEvents stops only on an EMPTY page. Verified: sindresorhus → 38 comment/issue activities across 14 repos (exact match with raw
+GitHub), plus 98 PRs from search = 136 activities, 18 repos. Fixture counts drift as the account is live; re-derive from GitHub when
+re-checking. Not exercised: the wrong-GITHUB_TOKEN error path (would require editing the user's .env.local while their dev server runs).
+The user's own `next dev` is running on :3000; use it (hot reload), don't start another.
 
 ### Step 6: Embed + store with the 1-hour cache
 

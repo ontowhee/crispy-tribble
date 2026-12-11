@@ -215,6 +215,11 @@ Outcome checks on the deployed URL.
 - Decision: report `repo` is format-checked only, not verified against GitHub. No extra API calls.
 - Decision: Vercel deploy by importing the GitHub repo in the Vercel dashboard; the Supabase GitHub
   provider redirect allow list includes `http://localhost:3000/**` and the Vercel URL.
-- Assumption: Events API payloads include PR/issue title and body and comment bodies. If a body
-  is missing for an event type, use the title alone; if no text remains, skip it.
+- Decision (2026-12-10, supersedes the Events-API-payload assumption): the Events API no longer
+  includes PR title/body/html_url (PullRequestEvent payload = id, number, url, base, head). PRs are
+  fetched instead with one Search API call `GET /search/issues?q=author:<user>+type:pr&sort=created&order=desc&per_page=100`
+  (title, body, html_url, repository_url). PR activity id = `pr-<github id>`. PullRequestEvents are ignored.
+  Comments and issues still come from the Events API.
+- Decision: the Events API's 300-event cap may cover only days for active users, so the UI says
+  "N most recent public activities", not "last 90 days".
 - All questions are resolved above; nothing waits for plan time.

@@ -32,12 +32,12 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Verify: tables + functions visible; `npm run build`
 
 ## Section 2: Activity list + copy-paste detector, Outcome 1 (→ T+50)
-- [ ] Step 5: GitHub fetcher + event parser, exposed as JSON
-  - [ ] Manual RED written down and confirmed failing
-  - [ ] Remove the signed-out redirect in lib/supabase/proxy.ts
-  - [ ] lib/github.ts, lib/activities.ts, lib/bots.ts, lib/username.ts
-  - [ ] app/api/lookup/[username]/raw/route.ts
-  - [ ] Verify: JSON matches github.com; not-found + bot cases; `npm run build`; commit
+- [x] Step 5: GitHub fetcher + event parser, exposed as JSON
+  - [x] Manual RED written down and confirmed failing
+  - [x] Remove the signed-out redirect in lib/supabase/proxy.ts
+  - [x] lib/github.ts, lib/activities.ts, lib/bots.ts, lib/username.ts
+  - [x] app/api/lookup/[username]/raw/route.ts
+  - [x] Verify: JSON matches github.com; not-found + bot cases; `npm run build`; commit
 - [ ] Step 6: Embed + store with the 1-hour cache
   - [ ] `npm install openai server-only`
   - [ ] lib/supabase/admin.ts, lib/embed.ts, lib/lookup.ts (runLookup)
