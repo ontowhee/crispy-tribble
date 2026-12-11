@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 7 / 14
+Steps done: 8 / 14
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -19,7 +19,7 @@ Steps done: 7 / 14
 ## Section Status
 - [x] Section 0: Setup (target: T+15)
 - [x] Section 1: Database (target: T+22)
-- [ ] Section 2: Activity list + copy-paste detector, Outcome 1 (target: T+50) ← **minimum demoable product**
+- [ ] Section 2 (Steps 5–8 done, Step 9 left): Activity list + copy-paste detector, Outcome 1 (target: T+50) ← **minimum demoable product**
 - [ ] Section 3: GitHub sign-in + bot / not-bot votes, Outcome 3 (target: T+68)
 - [ ] Section 4: Relationships list, Outcome 4 (target: T+73)
 - [ ] Section 5: Cross-account matching, Outcome 2 (target: T+80)
@@ -367,6 +367,11 @@ navigating GitHub. It is the core of the page, not an extra.
 7. Update documentation: README.md → a 5-line "what this is / env vars / run locally" section at the top.
 8. Verify: `npm run build`. Commit + push. Check the same page on the Vercel URL.
 ```
+
+**EXEC NOTE (2026-12-10, Step 8 done):** /u/[username] streams inside <Suspense> (Cache Components: params are runtime data).
+Starter demo pages (app/protected, tutorial, hero, deploy-button, logos, env-var-warning) deleted early. All text renders through React
+(no dangerouslySetInnerHTML). Verified locally: gaearon 7 cards + 19 'repeated ×' badges; ontowhee 'No repeated text'; not-found, bot and
+invalid states. The threshold check in this step is already done (0.96, Step 7).
 
 ### Step 9: Demo accounts + threshold check (Task)
 

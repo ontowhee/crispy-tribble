@@ -48,14 +48,14 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] lib/cluster.ts (union-find, ≥2 items, activityId → clusterId)
   - [x] getResults: all activities newest first + similar_neighbors RPC; SIMILARITY_THRESHOLD = 0.96
   - [x] Verify: clusters + activities JSON sane; empty account OK; `npm run build`; commit
-- [ ] Step 8: Search page + results page (activity list + cluster cards)
-  - [ ] app/page.tsx + components/search-form.tsx
-  - [ ] app/u/[username]/page.tsx with all states
-  - [ ] components/cluster-card.tsx
-  - [ ] components/activity-list.tsx + activity-item.tsx (every activity, full plain text, collapsible, "repeated ×N")
-  - [ ] Remove starter hero/tutorial/deploy components; update layout metadata
-  - [ ] README quick section
-  - [ ] Verify: all states render; `<b>hi</b>` shows literally; `npm run build`; commit; check on Vercel
+- [x] Step 8: Search page + results page (activity list + cluster cards)
+  - [x] app/page.tsx + components/search-form.tsx
+  - [x] app/u/[username]/page.tsx with all states
+  - [x] components/cluster-card.tsx
+  - [x] components/activity-list.tsx + activity-item.tsx (every activity, full plain text, collapsible, "repeated ×N")
+  - [x] Remove starter hero/tutorial/deploy components; update layout metadata
+  - [x] README quick section
+  - [x] Verify: all states render; `<b>hi</b>` shows literally; `npm run build`; commit; check on Vercel
 - [ ] Step 9: Demo accounts + threshold check (Task, max 5 min)
   - [ ] Find 2–3 spam-pattern accounts (optional; normal accounts also demo fine); pre-load on Vercel
   - [ ] Adjust the threshold if needed (0.88–0.95); note it in spec.md

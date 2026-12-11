@@ -7,6 +7,17 @@ Live: https://crispy-tribble-one.vercel.app
 > Next.js + Supabase starter, created while setting up accounts before kickoff. All Bot Or Not? code was
 > written after the 6:46 pm start: see commits from `d5557ff` (7:56 pm) onward.
 
+## Run locally
+
+1. `cp .env.example .env.local` and fill in: Supabase URL + publishable key + secret key, a read-only GitHub
+   token (`GITHUB_TOKEN`) and `EMBED_SECRET` (any long random string).
+2. `npx supabase db push --remote`, then `npx supabase secrets set EMBED_SECRET=...` and
+   `npx supabase functions deploy embed --use-api --no-verify-jwt`.
+3. `npm install && npm run dev`, then open http://localhost:3000 and look up a GitHub username.
+
+How it works: GitHub Events + Search API → Supabase Edge Function (gte-small embeddings) → Postgres/pgvector
+→ copy-paste clusters (cosine similarity ≥ 0.96). Planning docs: `spec.md`, `plan.md`, `todo.md`.
+
 ---
 
 <a href="https://demo-nextjs-with-supabase.vercel.app/">
