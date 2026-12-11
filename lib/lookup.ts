@@ -1,6 +1,7 @@
 import "server-only";
-import { parseEvents, parsePRs, sortActivities } from "./activities";
+import { type Activity, parseEvents, parsePRs, sortActivities } from "./activities";
 import { isKnownBot } from "./bots";
+import { type Cluster, type SimilarPair, SIMILARITY_THRESHOLD, buildClusters } from "./cluster";
 import { embedTexts } from "./embed";
 import { GitHubError, getPublicEvents, getUser, searchUserPRs } from "./github";
 import { createAdminClient } from "./supabase/admin";
@@ -100,4 +101,44 @@ async function markFetched(username: string) {
     .from("lookups")
     .upsert({ username, fetched_at: new Date().toISOString() }, { onConflict: "username" });
   if (error) throw new LookupError(`Database error: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Reading results (after runLookup has refreshed the data)
+// ---------------------------------------------------------------------------
+
+export type ResultActivity = Activity & { clusterId: string | null };
+
+export type LookupResults = {
+  clusters: Cluster[];
+  activities: ResultActivity[]; // newest first, full text
+};
+
+export async function getResults(rawUsername: string): Promise<LookupResults> {
+  const username = normalizeUsername(rawUsername);
+  if (!username) return { clusters: [], activities: [] };
+  const db = createAdminClient();
+
+  const [acts, pairs] = await Promise.all([
+    db
+      .from("activities")
+      .select("id, type, author, repo, text, url, created_at")
+      .eq("author", username)
+      .order("created_at", { ascending: false }),
+    // One row per activity (not per pair) so the 1000-row API cap can never truncate clusters.
+    db.rpc("similar_neighbors", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
+  ]);
+  if (acts.error) throw new LookupError(`Database error: ${acts.error.message}`);
+  if (pairs.error) throw new LookupError(`Database error: ${pairs.error.message}`);
+
+  const activities = (acts.data ?? []) as Activity[];
+  const neighborRows = (pairs.data ?? []) as { id: string; neighbors: string[] }[];
+  const edges: SimilarPair[] = neighborRows.flatMap((r) =>
+    r.neighbors.map((b) => ({ a_id: r.id, b_id: b, similarity: SIMILARITY_THRESHOLD })),
+  );
+  const { clusters, clusterOf } = buildClusters(activities, edges);
+  return {
+    clusters,
+    activities: activities.map((a) => ({ ...a, clusterId: clusterOf.get(a.id) ?? null })),
+  };
 }

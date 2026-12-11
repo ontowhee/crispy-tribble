@@ -106,11 +106,11 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
     `authenticated` where `reporter_id = auth.uid()`; no update or delete.
   - SQL function `match_activities(query_embedding, threshold, exclude_author | only_author)`
     returning matching activities with similarity, called through RPC.
-- **Clusterer** (server logic): a user's activities + pairwise matches at ≥ 0.92 → clusters.
-  A cluster is a connected group of ≥ 2 of the user's activities linked by ≥ 0.92 similarity.
+- **Clusterer** (server logic): a user's activities + pairwise matches at ≥ SIMILARITY_THRESHOLD (0.96) → clusters.
+  A cluster is a connected group of ≥ 2 of the user's activities linked by ≥ SIMILARITY_THRESHOLD (0.96) similarity.
   Each cluster shows: sample text, count, number of distinct repos, and links.
 - **Cross-account matcher**: for each cluster, a representative embedding is matched against
-  other authors' activities at ≥ 0.92, and results are grouped by author with match counts.
+  other authors' activities at ≥ SIMILARITY_THRESHOLD (0.96), and results are grouped by author with match counts.
 - **Auth**: "Sign in with GitHub" (Supabase GitHub provider, no extra scopes) in the header,
   plus sign-out. Reporter username comes from `user.user_metadata.user_name`. The starter's
   email/password pages are removed.
@@ -122,7 +122,7 @@ Server-only secrets never get the `NEXT_PUBLIC_` prefix. They live in `.env.loca
   posting similar text" section.
 
 ## Behavior and Edge Cases
-- "Near-identical" means **cosine similarity ≥ 0.92**.
+- "Near-identical" means **cosine similarity ≥ 0.96** (gte-small; see Decisions).
 - Text under **20 characters** is never embedded or clustered.
 - Usernames are **lowercased** everywhere they are stored or compared.
 - **Cache:** if `lookups.fetched_at` is under **10 minutes** old, serve from the database with no
@@ -204,6 +204,9 @@ Outcome checks on the deployed URL.
 - Decision (2026-12-10, review in Step 7): with gte-small, unrelated texts score ~0.82 and
   reworded spam ~0.97, so the 0.92 threshold must be re-tuned against real data in Step 7
   (likely 0.95+).
+- Decision (2026-12-10, supersedes 0.92): **SIMILARITY_THRESHOLD = 0.96** for gte-small. Calibrated on gaearon's
+  109 activities: at 0.92, related-but-different PRs chain into a 34-item cluster (false positives); at 0.96 the
+  largest cluster is a real repeated template ("Closing as a duplicate of #…", 5×); reworded spam scored 0.972.
 - Decision (2026-12-10): lookup cache is **10 minutes** (supersedes 1 hour): fresh enough, and still keeps page loads and post-vote refreshes fast and within the search limit of 30/min.
 - Decision: one server `GITHUB_TOKEN` for all lookups; lookups need no sign-in. The user-token
   variant is in the backlog.
@@ -216,7 +219,7 @@ Outcome checks on the deployed URL.
   is not verified (backlog).
 - Decision: the heuristic signals (account age, merge rate, heatmap) are cut (backlog).
 - Decision: no automated tests; `npm run build` + manual checks.
-- Decision: fetch up to 300 events (3 pages); 2,000-char text cap; 20-char minimum; 0.92 threshold;
+- Decision: fetch up to 300 events (3 pages); 2,000-char text cap; 20-char minimum; 0.96 threshold (was 0.92);
   10-minute cache. (review at next review: tune the threshold against demo accounts)
 - Decision: a cluster needs ≥ 2 activities; single-repo clusters are still shown, with the repo
   count displayed. (review at next review)

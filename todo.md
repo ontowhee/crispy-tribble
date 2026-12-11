@@ -44,10 +44,10 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] app/api/lookup/[username]/route.ts
   - [x] Verify: rows stored; cache hit within 10 min; only new items embedded; no partial writes on error; commit
   - [ ] **YOU:** add `EMBED_SECRET` (copy from .env.local) to Vercel env vars; OPENAI_API_KEY can be deleted
-- [ ] Step 7: Clustering
-  - [ ] lib/cluster.ts (union-find, ≥2 items, activityId → clusterId)
-  - [ ] getResults: all activities newest first + similar_pairs RPC; SIMILARITY_THRESHOLD = 0.92
-  - [ ] Verify: clusters + activities JSON sane; empty account OK; `npm run build`; commit
+- [x] Step 7: Clustering
+  - [x] lib/cluster.ts (union-find, ≥2 items, activityId → clusterId)
+  - [x] getResults: all activities newest first + similar_neighbors RPC; SIMILARITY_THRESHOLD = 0.96
+  - [x] Verify: clusters + activities JSON sane; empty account OK; `npm run build`; commit
 - [ ] Step 8: Search page + results page (activity list + cluster cards)
   - [ ] app/page.tsx + components/search-form.tsx
   - [ ] app/u/[username]/page.tsx with all states

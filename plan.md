@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 6 / 14
+Steps done: 7 / 14
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -321,6 +321,12 @@ data before trusting 0.92 (expect 0.95+). Use `npm run lint` (now ignores .next/
 7. Update documentation: none.
 8. Verify: `npm run build`. Commit + push.
 ```
+
+**EXEC NOTE (2026-12-10, Step 7 done):** SIMILARITY_THRESHOLD = 0.96 (lib/cluster.ts), calibrated on gaearon. The Supabase API caps
+responses at 1000 rows, which silently truncated similar_pairs (one row per pair). Clustering now uses `similar_neighbors` (migration
+20261211043254; one row per activity with a neighbors array). Verified: gaearon → 7 clusters [5,4,2,2,2,2,2], 19 of 109 tagged, biggest =
+"Closing as a duplicate of #…"; ontowhee → 30 PRs, 0 clusters (human control). /api/lookup/[u] returns {status, clusters, activities}.
+**Step 13 must also avoid the 1000-row cap:** cross_account_matches returns up to 20 rows per activity; aggregate per other author in SQL.
 
 ### Step 8: Search page + results page (activity list + cluster cards)
 
