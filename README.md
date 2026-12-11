@@ -31,7 +31,8 @@ GitHub (Events + Search + GraphQL, via a GitHub App)
 | Activity list (full original text) + copy-paste cluster cards | ✅ built |
 | Sign in with GitHub | ✅ built |
 | GitHub App for API reads (replaces a personal token) | ✅ built; deploy needs the 3 `GITHUB_APP_*` env vars on Vercel |
-| Bot / not-bot votes, relationships list | ⏳ next (schema + RLS already in the database) |
+| Bot / not-bot votes (public, one per account per repo, RLS-enforced) | ✅ built |
+| Relationships list (repos with vote counts) | ⏳ next |
 | Cross-account matching (same text from different accounts) | ⏳ planned (SQL function exists) |
 
 Planning docs: [`spec.md`](spec.md) (decisions), [`plan.md`](plan.md) (steps + execution notes), [`todo.md`](todo.md),

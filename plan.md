@@ -3,7 +3,7 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 8 / 14
+Steps done: 10 / 14 (Steps 10b and 11 done; Step 10's manual sign-in test on production still to be confirmed by the user)
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
@@ -524,6 +524,13 @@ lookups break.
 - Skills: run
 - MCPs: none
 - External: browser
+
+**EXEC NOTE (2026-12-11, Step 11 done):** Votes go through the user-session client (never admin). lib/reports.ts (validation + tally),
+lib/votes.ts (submitVote/getVotes; 23505 -> duplicate, 23514 -> self), app/u/[username]/actions.ts (server action; reporter identity
+comes only from the server session, form-sent reporter fields are ignored). Verified with a throwaway Supabase user (created and deleted
+by the scripts): 16 DB checks (RLS rejects faked reporter_username / reporter_id, self-vote, bad repo/verdict, update, delete) and 16 UI
+checks against the running page; reports table left empty. Test-script gotchas: React inserts <!-- --> between text nodes, and server
+action hidden inputs include value-less `$ACTION_REF_1` and HTML-escaped values. Not tested: a real browser click-through while signed in.
 
 ### Step 12: Repos the user was active in, with vote counts
 

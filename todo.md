@@ -68,18 +68,18 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [ ] Update components/auth-button.tsx to show @username
   - [ ] Delete the email/password pages, forms and app/protected; remove dead links
   - [ ] Verify: sign-in works on localhost + Vercel; open-redirect blocked; commit
-- [ ] Step 10b: Read GitHub with a GitHub App instead of a personal token (Task)
+- [x] Step 10b: Read GitHub with a GitHub App instead of a personal token (Task)
   - [x] **YOU:** create GitHub App "Hopefully Human Changelog reader" (no webhook, no extra permissions), private key, install on your account
   - [x] Spike: installation token works for users, events, search AND GraphQL issueComments (incl. django)
   - [x] lib/github.ts uses @octokit/auth-app installation tokens; env GITHUB_APP_ID / _INSTALLATION_ID / _PRIVATE_KEY
   - [x] Remove GITHUB_TOKEN locally and from .env.example
-  - [ ] **YOU:** add GITHUB_APP_ID / _INSTALLATION_ID / _PRIVATE_KEY to Vercel, delete GITHUB_TOKEN there, revoke the old personal token on GitHub; then push + redeploy
-  - [x] Verify locally: ontowhee 48 comments incl. django; [ ] build; [ ] live lookup works; [ ] commit
-- [ ] Step 11: Vote form (bot / not bot), tally + votes list
-  - [ ] lib/reports.ts (validateVote, tally)
-  - [ ] app/u/[username]/actions.ts (session client, RLS, 23505 → "already voted" message)
-  - [ ] components/vote-form.tsx with the public-vote notice; vote-tally.tsx; votes-list.tsx
-  - [ ] Verify: not-bot vote, bot vote, tally, duplicate, bad format, self-vote, signed-out; `npm run build`; commit
+  - [x] **YOU:** add GITHUB_APP_ID / _INSTALLATION_ID / _PRIVATE_KEY to Vercel, delete GITHUB_TOKEN there, revoke the old personal token on GitHub; then push + redeploy
+  - [x] Verify locally: ontowhee 48 comments incl. django; [x] build; [x] live lookup works; [x] commit (3f765d4)
+- [x] Step 11: Vote form (bot / not bot), tally + votes list
+  - [x] lib/reports.ts (validateVote, tally)
+  - [x] app/u/[username]/actions.ts (session client, RLS, 23505 → "already voted" message)
+  - [x] components/vote-form.tsx with the public-vote notice; vote-tally.tsx; votes-list.tsx
+  - [x] Verify: not-bot vote, bot vote, tally, duplicate, bad format, self-vote, signed-out; `npm run build`; commit
 
 ## Section 4: Relationships list, Outcome 4 (→ T+73)
 - [ ] Step 12: Repos the user was active in, with vote counts

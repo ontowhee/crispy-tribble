@@ -1,9 +1,15 @@
 import { Suspense } from "react";
 import { ActivityList } from "@/components/activity-list";
 import { ClusterCard } from "@/components/cluster-card";
+import { GitHubSignInButton } from "@/components/github-sign-in-button";
 import { SiteHeader } from "@/components/site-header";
+import { VoteForm } from "@/components/vote-form";
+import { VotesList } from "@/components/votes-list";
+import { VoteTally } from "@/components/vote-tally";
 import { GitHubError } from "@/lib/github";
 import { LookupError, getResults, runLookup } from "@/lib/lookup";
+import { createClient } from "@/lib/supabase/server";
+import { getVotes } from "@/lib/votes";
 
 export default function UserPage({ params }: PageProps<"/u/[username]">) {
   return (
@@ -72,6 +78,10 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
 
   const { clusters, activities } = await getResults(raw);
   const username = status.username;
+  const supabase = await createClient();
+  const [votes, userResult] = await Promise.all([getVotes(supabase, username), supabase.auth.getUser()]);
+  const voterName = userResult.data.user?.user_metadata?.user_name as string | undefined;
+  const isSelf = voterName?.toLowerCase() === username;
   const repoCount = new Set(activities.map((a) => a.repo)).size;
   const clustered = activities.filter((a) => a.clusterId).length;
 
@@ -89,6 +99,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
           {clusters.length > 0 &&
             ` · ${clustered} of them in ${clusters.length} copy-paste cluster${clusters.length === 1 ? "" : "s"}`}
         </p>
+        <VoteTally votes={votes} />
         <p className="mt-1 text-xs text-muted-foreground">
           These are signals, not a verdict. Repeated text can be a template a human reuses on purpose.
         </p>
@@ -121,6 +132,23 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
           </section>
         </>
       )}
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Votes ({votes.length})</h2>
+        <div className="space-y-4">
+          <VotesList votes={votes} />
+          {isSelf ? (
+            <p className="text-sm text-muted-foreground">This is you, so you can&apos;t vote on yourself.</p>
+          ) : voterName ? (
+            <VoteForm username={username} voterName={voterName} />
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border p-4 text-sm">
+              <span>Sign in with GitHub to vote on this account.</span>
+              <GitHubSignInButton />
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
