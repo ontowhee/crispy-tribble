@@ -1,6 +1,6 @@
 # Todo: Bot Or Not?
 
-Vercel URL: _(fill in at Step 3)_
+Vercel URL: https://crispy-tribble-one.vercel.app
 Demo accounts: _(fill in at Step 9)_
 Cut lines: at T+60 with Section 2 not done → finish it, then skip to Section 6. At T+75 → go to Section 6.
 Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
@@ -17,19 +17,19 @@ Build order: Outcome 1 → 3 → 4 → 2 (cross-account matching last).
   - [x] Enable the GitHub provider in Supabase with the client ID and secret
   - [x] Set the Site URL and the localhost redirect URL
   - [x] Verify: provider shows Enabled
-- [ ] Step 3: First Vercel deploy (Task)
-  - [ ] Commit + push
-  - [ ] Import the repo in Vercel; add 5 env vars; redeploy
-  - [ ] Add the Vercel URL to the Supabase redirect URLs
-  - [ ] Verify: Vercel URL loads; write it at the top of this file
+- [x] Step 3: First Vercel deploy (Task)
+  - [x] Commit + push
+  - [x] Import the repo in Vercel; add 5 env vars; redeploy
+  - [x] Add the Vercel URL to the Supabase redirect URLs
+  - [x] Verify: Vercel URL loads; write it at the top of this file
 
 ## Section 1: Database (→ T+22)
-- [ ] Step 4: Schema, RLS and similarity functions (Task)
-  - [ ] Enable vector; create activities, lookups and reports (with verdict bot / not_bot)
-  - [ ] RLS policies (public select; reports insert only where reporter_id = auth.uid())
-  - [ ] Functions similar_pairs and cross_account_matches
-  - [ ] `npx supabase db push`
-  - [ ] Verify: tables + functions visible; `npm run build`
+- [x] Step 4: Schema, RLS and similarity functions (Task)
+  - [x] Enable vector; create activities, lookups and reports (with verdict bot / not_bot)
+  - [x] RLS policies (public select; reports insert only where reporter_id = auth.uid())
+  - [x] Functions similar_pairs and cross_account_matches
+  - [x] `npx supabase db push`
+  - [x] Verify: tables + functions visible; `npm run build`
 
 ## Section 2: Activity list + copy-paste detector, Outcome 1 (→ T+50)
 - [ ] Step 5: GitHub fetcher + event parser, exposed as JSON

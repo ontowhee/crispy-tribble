@@ -3,18 +3,22 @@
 Source: `spec.md` (the spec wins on any disagreement). Solo, **90 minutes** total.
 
 ## Current Status
-Steps done: 2 / 14
+Steps done: 4 / 14
 
 ## Execution Notes
 - The Supabase CLI is v3.6.0: use `--remote=<ref>` (`--project-ref` is deprecated). Project ref: wutkrdclhuxmmypurkck.
 - All 5 env vars are verified working (GitHub core limit 5000/hr; OpenAI, Supabase publishable and secret keys return 200).
 - Never print secret values when checking .env.local; show lengths or prefixes only.
 - GitHub OAuth app "Bot Or Not?" is live; Supabase requests scope `user:email` by default (read-only: email address only, no repo access). Don't add scopes in signInWithOAuth.
+- Vercel production URL: https://crispy-tribble-one.vercel.app (auto-deploys `main`). Its public Supabase env vars work there (the starter shows Sign in). The server-only vars get exercised for the first time when Step 6 is deployed.
+- Migrations: push with `npx supabase db push --remote --yes` (without --remote it targets a local Docker stack; agent runs need --yes after user approval).
+- The reports insert RLS also requires reporter_username = auth.jwt()->'user_metadata'->>'user_name', and the DB rejects self-votes (constraint reports_no_self_vote). Step 11 must send reporter_username exactly as user_metadata.user_name.
+- Verified: anon can read all 3 tables and call both RPCs; anon inserts into reports/activities → 401.
 - The Site URL / redirect allow-list can't be checked from the CLI; it gets verified by the real sign-in in Step 10.
 
 ## Section Status
-- [ ] Section 0: Setup (target: T+15)
-- [ ] Section 1: Database (target: T+22)
+- [x] Section 0: Setup (target: T+15)
+- [x] Section 1: Database (target: T+22)
 - [ ] Section 2: Activity list + copy-paste detector, Outcome 1 (target: T+50) ← **minimum demoable product**
 - [ ] Section 3: GitHub sign-in + bot / not-bot votes, Outcome 3 (target: T+68)
 - [ ] Section 4: Relationships list, Outcome 4 (target: T+73)
