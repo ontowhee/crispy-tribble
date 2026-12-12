@@ -110,6 +110,14 @@ Environment Variables (Production), and deploy. Every push to `main` redeploys. 
 deployments, so redeploy after editing them. When pasting a secret, make sure there is no trailing space or newline.
 Share the **production** domain (the one without a hash in it); per-deployment and branch URLs sit behind Vercel's login.
 
+## Identity
+
+An account is identified by its **numeric GitHub user id**, not its login: logins can change, and a released login can
+be claimed by someone else. The login stays for display and URLs. Activities, lookups and votes carry the id
+(`author_id`, `github_user_id`, `reported_user_id`). If the same id has appeared under other logins, the profile shows
+"formerly @old". Votes follow the id, so they survive a rename and never land on a different person who later takes the
+old login. Rows and votes from before this change have no id until a lookup of their login claims them.
+
 ## Running tests
 
 One command checks everything:

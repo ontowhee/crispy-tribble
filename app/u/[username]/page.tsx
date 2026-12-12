@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ActivityList } from "@/components/activity-list";
 import { ClusterCard } from "@/components/cluster-card";
+import { IdentityNote } from "@/components/identity-note";
 import { GitHubSignInButton } from "@/components/github-sign-in-button";
 import { CrossAccounts } from "@/components/cross-accounts";
 import { RelationshipsList } from "@/components/relationships-list";
@@ -79,10 +80,10 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
     );
   }
 
-  const { clusters, activities, crossAccounts, accountsChecked } = await getResults(raw);
   const username = status.username;
+  const { clusters, activities, crossAccounts, accountsChecked, formerLogins } = await getResults(raw, status.userId);
   const supabase = await createClient();
-  const [votes, userResult] = await Promise.all([getVotes(supabase, username), supabase.auth.getUser()]);
+  const [votes, userResult] = await Promise.all([getVotes(supabase, status.userId, username), supabase.auth.getUser()]);
   const voterName = userResult.data.user?.user_metadata?.user_name as string | undefined;
   const isSelf = voterName?.toLowerCase() === username;
   const relationships = buildRelationships(activities, votes);
@@ -97,6 +98,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
             @{username}
           </a>
         </h1>
+        <IdentityNote formerLogins={formerLogins} />
         <p className="mt-2 text-muted-foreground">
           {activities.length} recent public {activities.length === 1 ? "activity" : "activities"} across{" "}
           {repoCount} repo{repoCount === 1 ? "" : "s"}
@@ -145,7 +147,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
       <section>
         <h2 className="mb-3 text-xl font-semibold">Votes ({votes.length})</h2>
         <div className="space-y-4">
-          <VotesList votes={votes} />
+          <VotesList votes={votes} currentLogin={username} />
           {isSelf ? (
             <p className="text-sm text-muted-foreground">This is you, so you can&apos;t vote on yourself.</p>
           ) : voterName ? (

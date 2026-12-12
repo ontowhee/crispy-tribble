@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 4 / 16. Next step: Step 5.
+- Steps done: 5 / 16. Next step: Step 6.
 
 ## Execution Notes
 
@@ -201,6 +201,8 @@ logic in lib/activities.ts and lib/reports.ts, which tests can import. `Activity
 ```
 
 ### Step 5: Wire identity into lookup, results, votes and the page (Task)
+
+**EXEC NOTE (2026-12-12):** Done (wiring only). Differences from the prompt: VoteForm needs no hidden id field because castVote reads github_user_id from the lookups row on the server. A lookups row with a null github_user_id (phase 1) counts as a cache miss, so the first lookup after this change refetches and claims. Existing activity rows are updated (author, author_id) to follow the account. Known limit: the similarity RPCs (similar_neighbors, cross_account_summary) still key on the login text, so rows stored under an OLD login that GitHub no longer returns do not take part in clustering; tracked in backlog.
 
 **NOTE:** Wiring only; the logic was tested in Steps 2-4. `runLookup` uses the admin client (bypasses RLS). The
 page is `app/u/[username]/page.tsx` (Cache Components: params are read inside Suspense).

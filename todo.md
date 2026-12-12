@@ -43,12 +43,12 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: header comment in lib/activities.ts mentions author_id.
   - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
-- [ ] Step 5: Wire identity into lookup, results, votes and the page (Task)
-  - [ ] 1. Scope:
-  - [ ] 2. Tooling:
-  - [ ] 3. Do the work:
-  - [ ] 4. Verify:
-  - [ ] 5. Document:
+- [x] Step 5: Wire identity into lookup, results, votes and the page (Task)
+  - [x] 1. Scope:
+  - [x] 2. Tooling:
+  - [x] 3. Do the work:
+  - [x] 4. Verify:
+  - [x] 5. Document:
 
 ## Section 3: SQL signals
 

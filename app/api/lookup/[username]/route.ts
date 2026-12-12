@@ -9,8 +9,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/lookup/[usernam
       const status = result.status === "invalid" ? 400 : result.status === "not_found" ? 404 : 200;
       return Response.json(result, { status });
     }
-    const { clusters, activities } = await getResults(username);
-    return Response.json({ ...result, clusters, activities });
+    const { clusters, activities, formerLogins } = await getResults(username, result.userId);
+    return Response.json({ ...result, formerLogins, clusters, activities });
   } catch (err) {
     if (err instanceof GitHubError || err instanceof LookupError) {
       return Response.json({ status: "error", error: err.message }, { status: 502 });

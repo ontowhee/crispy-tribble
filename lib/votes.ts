@@ -31,13 +31,28 @@ export async function submitVote(
   return { ok: false, error: MESSAGES.failed }; // includes RLS rejections (42501)
 }
 
-/** All votes about an account, newest first. Votes are public. */
-export async function getVotes(supabase: SupabaseClient, reportedUsername: string): Promise<Vote[]> {
-  const { data, error } = await supabase
-    .from("reports")
-    .select("id, reported_username, reported_user_id, repo, reporter_username, verdict, note, created_at")
-    .eq("reported_username", reportedUsername.toLowerCase())
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(`Database error: ${error.message}`);
-  return (data ?? []) as Vote[];
+/**
+ * All votes about an account, newest first. Votes are public. They attach to the numeric GitHub id, so they survive a
+ * rename; phase 1 votes nobody has claimed yet (no id) are found by login.
+ */
+export async function getVotes(supabase: SupabaseClient, userId: number, login: string): Promise<Vote[]> {
+  const [byId, legacy] = await Promise.all([
+    supabase.rpc("account_votes", { p_user_id: userId }),
+    supabase.rpc("account_votes_legacy", { p_login: login }),
+  ]);
+  if (byId.error) throw new Error(`Database error: ${byId.error.message}`);
+  if (legacy.error) throw new Error(`Database error: ${legacy.error.message}`);
+  const rows = [...((byId.data ?? []) as Vote[]), ...((legacy.data ?? []) as Vote[])];
+  return rows
+    .map((v) => ({
+      id: v.id,
+      reported_username: v.reported_username,
+      reported_user_id: v.reported_user_id ?? null,
+      repo: v.repo,
+      reporter_username: v.reporter_username,
+      verdict: v.verdict,
+      note: v.note,
+      created_at: v.created_at,
+    }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }

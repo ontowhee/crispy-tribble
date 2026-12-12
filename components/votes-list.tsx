@@ -1,7 +1,7 @@
 import type { Vote } from "@/lib/reports";
 import { shortDate } from "./activity-labels";
 
-export function VotesList({ votes }: { votes: Vote[] }) {
+export function VotesList({ votes, currentLogin }: { votes: Vote[]; currentLogin: string }) {
   if (votes.length === 0) {
     return <p className="text-sm text-muted-foreground">No votes yet. Be the first.</p>;
   }
@@ -19,6 +19,9 @@ export function VotesList({ votes }: { votes: Vote[] }) {
             <a href={`https://github.com/${v.repo}`} target="_blank" rel="noreferrer" className="underline">
               {v.repo}
             </a>
+            {v.reported_username !== currentLogin && (
+              <span className="text-xs text-muted-foreground">(cast when the account was @{v.reported_username})</span>
+            )}
             <span className="ml-auto text-xs text-muted-foreground">{shortDate(v.created_at)}</span>
           </div>
           {/* Plain text: React escapes it. */}

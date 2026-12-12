@@ -11,7 +11,14 @@ import { isKnownBot } from "./bots";
 import { type CrossAccount, toCrossAccounts } from "./cross";
 import { type Cluster, type SimilarPair, SIMILARITY_THRESHOLD, buildClusters } from "./cluster";
 import { embedTexts } from "./embed";
-import { GitHubError, getPublicEvents, getUser, getUserIssueComments, searchUserPRs } from "./github";
+import {
+  GitHubError,
+  type GitHubUser,
+  getPublicEvents,
+  getUser,
+  getUserIssueComments,
+  searchUserPRs,
+} from "./github";
 import { createAdminClient } from "./supabase/admin";
 import { normalizeUsername } from "./username";
 
@@ -25,6 +32,9 @@ import { normalizeUsername } from "./username";
  *   inserted in ONE statement (atomic), then the lookups row. If anything fails before
  *   that, nothing is written for this lookup.
  * - Not found, bots and invalid usernames write nothing.
+ * - Identity is the numeric GitHub user id. Every activity row gets author_id; rows already stored (same GitHub
+ *   object id) follow the account to its current login, and claim_identity gives phase 1 rows (null id) written
+ *   under this login to the id that holds it now. A lookups row without an id (phase 1) is treated as a cache miss.
  */
 
 export const CACHE_MINUTES = 10;
@@ -33,9 +43,9 @@ export type LookupStatus =
   | { status: "invalid" }
   | { status: "not_found" }
   | { status: "bot"; login: string }
-  | { status: "cached"; username: string }
-  | { status: "empty"; username: string }
-  | { status: "fetched"; username: string; total: number; embedded: number };
+  | { status: "cached"; username: string; userId: number; login: string }
+  | { status: "empty"; username: string; userId: number; login: string }
+  | { status: "fetched"; username: string; userId: number; login: string; total: number; embedded: number };
 
 export class LookupError extends Error {}
 
@@ -49,12 +59,20 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
   // a) cache
   const { data: lookup } = await db
     .from("lookups")
-    .select("fetched_at")
+    .select("fetched_at, github_user_id, login")
     .eq("username", username)
     .maybeSingle();
-  if (lookup && Date.now() - new Date(lookup.fetched_at).getTime() < CACHE_MINUTES * 60_000) {
+  if (
+    lookup?.github_user_id != null &&
+    Date.now() - new Date(lookup.fetched_at).getTime() < CACHE_MINUTES * 60_000
+  ) {
     console.log(`[lookup] ${username}: cache hit`);
-    return { status: "cached", username };
+    return {
+      status: "cached",
+      username,
+      userId: Number(lookup.github_user_id),
+      login: lookup.login ?? username,
+    };
   }
 
   try {
@@ -78,8 +96,8 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
     );
 
     if (activities.length === 0) {
-      await markFetched(username);
-      return { status: "empty", username };
+      await markFetched(username, user);
+      return { status: "empty", username, userId: user.id, login: user.login };
     }
 
     // d) embed only what we don't have yet
@@ -90,6 +108,16 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
     if (existingErr) throw new LookupError(`Database error: ${existingErr.message}`);
     const have = new Set((existing ?? []).map((r) => r.id as string));
     const fresh = activities.filter((a) => !have.has(a.id));
+
+    // Rows we already hold (same GitHub object id) follow the account: its current login and id.
+    const haveIds = [...have];
+    for (let i = 0; i < haveIds.length; i += 200) {
+      const { error: followErr } = await db
+        .from("activities")
+        .update({ author: username, author_id: user.id })
+        .in("id", haveIds.slice(i, i + 200));
+      if (followErr) throw new LookupError(`Database error: ${followErr.message}`);
+    }
     console.log(`[lookup] ${username}: embedding ${fresh.length} new of ${activities.length}`);
 
     const vectors = await embedTexts(fresh.map((a) => a.text));
@@ -102,9 +130,16 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
         .upsert(rows, { onConflict: "id", ignoreDuplicates: true });
       if (error) throw new LookupError(`Database error: ${error.message}`);
     }
-    await markFetched(username);
+    await markFetched(username, user);
 
-    return { status: "fetched", username, total: activities.length, embedded: fresh.length };
+    return {
+      status: "fetched",
+      username,
+      userId: user.id,
+      login: user.login,
+      total: activities.length,
+      embedded: fresh.length,
+    };
   } catch (err) {
     if (err instanceof GitHubError || err instanceof LookupError) throw err;
     const message = err instanceof Error ? err.message : String(err);
@@ -113,12 +148,22 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
   }
 }
 
-async function markFetched(username: string) {
+async function markFetched(username: string, user: GitHubUser) {
   const db = createAdminClient();
-  const { error } = await db
-    .from("lookups")
-    .upsert({ username, fetched_at: new Date().toISOString() }, { onConflict: "username" });
+  const { error } = await db.from("lookups").upsert(
+    {
+      username,
+      fetched_at: new Date().toISOString(),
+      github_user_id: user.id,
+      login: user.login,
+      account_created_at: user.createdAt,
+    },
+    { onConflict: "username" },
+  );
   if (error) throw new LookupError(`Database error: ${error.message}`);
+  // Give phase 1 rows (no id yet) written under this login to the id that holds it now.
+  const { error: claimErr } = await db.rpc("claim_identity", { p_user_id: user.id, p_login: username });
+  if (claimErr) throw new LookupError(`Database error: ${claimErr.message}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -128,22 +173,24 @@ async function markFetched(username: string) {
 export type ResultActivity = Activity & { clusterId: string | null };
 
 export type LookupResults = {
+  /** Other logins this account (same numeric id) has appeared under, for the "formerly" note. */
+  formerLogins: string[];
   clusters: Cluster[];
   activities: ResultActivity[]; // newest first, full text
   crossAccounts: CrossAccount[]; // other accounts with similar text (only accounts already in our database can match)
   accountsChecked: number; // other accounts in our database
 };
 
-export async function getResults(rawUsername: string): Promise<LookupResults> {
+export async function getResults(rawUsername: string, userId: number): Promise<LookupResults> {
   const username = normalizeUsername(rawUsername);
-  if (!username) return { clusters: [], activities: [], crossAccounts: [], accountsChecked: 0 };
+  if (!username) return { formerLogins: [], clusters: [], activities: [], crossAccounts: [], accountsChecked: 0 };
   const db = createAdminClient();
 
-  const [acts, pairs, cross, looked] = await Promise.all([
+  const [acts, pairs, cross, looked, former] = await Promise.all([
     db
       .from("activities")
-      .select("id, type, author, repo, text, url, created_at")
-      .eq("author", username)
+      .select("id, type, author, author_id, repo, text, url, created_at")
+      .eq("author_id", userId)
       .order("created_at", { ascending: false }),
     // One row per activity (not per pair) so the 1000-row API cap can never truncate clusters.
     db.rpc("similar_neighbors", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
@@ -151,7 +198,9 @@ export async function getResults(rawUsername: string): Promise<LookupResults> {
     // Only accounts already looked up (stored in our database) can match.
     db.rpc("cross_account_summary", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
     db.from("lookups").select("username", { count: "exact", head: true }).neq("username", username),
+    db.rpc("former_logins", { p_user_id: userId, p_current_login: username }),
   ]);
+  if (former.error) throw new LookupError(`Database error: ${former.error.message}`);
   if (acts.error) throw new LookupError(`Database error: ${acts.error.message}`);
   if (pairs.error) throw new LookupError(`Database error: ${pairs.error.message}`);
   if (cross.error) throw new LookupError(`Database error: ${cross.error.message}`);
@@ -163,6 +212,7 @@ export async function getResults(rawUsername: string): Promise<LookupResults> {
   );
   const { clusters, clusterOf } = buildClusters(activities, edges);
   return {
+    formerLogins: (former.data ?? []) as string[],
     clusters,
     activities: activities.map((a) => ({ ...a, clusterId: clusterOf.get(a.id) ?? null })),
     crossAccounts: toCrossAccounts((cross.data ?? []) as Parameters<typeof toCrossAccounts>[0], username),
