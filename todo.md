@@ -23,15 +23,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: supabase/README.md gets a line on the new columns.
   - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
-- [ ] Step 3: Identity SQL functions (claim, former logins, account votes)
-  - [ ] 1. RED: Write pgTAP tests first:
-  - [ ] 2. Document the functions:
-  - [ ] 3. GREEN: Write MINIMAL SQL:
-  - [ ] 4. RED: Add a test that anon CANNOT execute claim_identity and CAN execute the other three.
-  - [ ] 5. GREEN: adjust grants until it passes.
-  - [ ] 6. REFACTOR: none expected beyond naming.
-  - [ ] 7. Update documentation: supabase/README.md lists the four functions in one line each.
-  - [ ] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
+- [x] Step 3: Identity SQL functions (claim, former logins, account votes)
+  - [x] 1. RED: Write pgTAP tests first:
+  - [x] 2. Document the functions:
+  - [x] 3. GREEN: Write MINIMAL SQL:
+  - [x] 4. RED: Add a test that anon CANNOT execute claim_identity and CAN execute the other three.
+  - [x] 5. GREEN: adjust grants until it passes.
+  - [x] 6. REFACTOR: none expected beyond naming.
+  - [x] 7. Update documentation: supabase/README.md lists the four functions in one line each.
+  - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
 - [ ] Step 4: GitHub id plumbing and vote validation (TypeScript)
   - [ ] 1. RED: Write Vitest tests first:

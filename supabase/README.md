@@ -14,3 +14,6 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 - `reports_one_vote_per_id` (unique on `reporter_id, reported_user_id, repo` where the id is not null) stops the
   same voter voting twice on one account across a rename.
 - Tests: `supabase/tests/database/*.sql` (pgTAP), run with `npx supabase test db` (local stack, Docker).
+- Identity functions (migration `20261212000100`): `claim_identity(id, login)` (service_role only; claims phase 1 rows
+  with a null id for the id that holds the login now, never reassigns rows that have an id), `former_logins(id, current)`,
+  `account_votes(id)`, `account_votes_legacy(login)`.

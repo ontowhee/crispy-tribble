@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 2 / 16. Next step: Step 3.
+- Steps done: 3 / 16. Next step: Step 4.
 
 ## Execution Notes
 
@@ -124,6 +124,8 @@ level `insert` on `reports (reported_username, repo, reporter_username, verdict,
 ```
 
 ### Step 3: Identity SQL functions (claim, former logins, account votes)
+
+**EXEC NOTE (2026-12-12):** Done. Migration 20261212000100_identity_functions.sql; pgTAP in identity_functions_test.sql (23 assertions). Behavior note: a legacy vote skipped because it would duplicate the same voter's vote for the same id and repo stays unclaimed (null id), so a LATER claim of that login by a different id could take it; accepted as a corner of phase 1 legacy data.
 
 **NOTE:** Uses the `renamed` and `reused-login` fixtures from the spec. Fixture ids are small made-up numbers
 (42, 99); logins are made-up (`alice`, `alice-dev`); no real accounts.
