@@ -126,13 +126,13 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
 
     // Rows we already hold (same GitHub object id) follow the account: its current login and id.
     const haveIds = [...have];
-    for (let i = 0; i < haveIds.length; i += 200) {
-      const { error: followErr } = await db
-        .from("activities")
-        .update({ author: username, author_id: user.id })
-        .in("id", haveIds.slice(i, i + 200));
-      if (followErr) throw new LookupError(`Database error: ${followErr.message}`);
-    }
+    const chunks: string[][] = [];
+    for (let i = 0; i < haveIds.length; i += 200) chunks.push(haveIds.slice(i, i + 200));
+    const followed = await Promise.all(
+      chunks.map((ids) => db.from("activities").update({ author: username, author_id: user.id }).in("id", ids)),
+    );
+    const followErr = followed.find((r) => r.error)?.error;
+    if (followErr) throw new LookupError(`Database error: ${followErr.message}`);
     await markFetched(username, user);
 
     return {

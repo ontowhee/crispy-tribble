@@ -7,10 +7,11 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 13 / 16. Next step: Step 14.
+- Steps done: 14 / 16. Next step: Step 15 (deploy; blocked, see Execution Notes).
 
 ## Execution Notes
 
+- **Step 15 is blocked on one approval.** The Supabase CLI refuses `db push --remote` from an agent run without `--yes`, and the auto-mode classifier denied that call. Seven migrations (20261212000000 was already requested earlier; 000100 through 000600 follow) are not on the production database yet. Do NOT push the app code to main before the migrations are applied: the new lookup code writes `author_id`, `github_user_id` and calls `claim_identity`, which production does not have yet. Commit c992572 on origin/main only added the first migration file and tests.
 - Local Supabase stack: `npx supabase start` (Docker must be running). The pinned `supabase/.temp/rest-version` (git-ignored `v17.1`, left over from linking the remote project) names a PostgREST image that does not exist, so it was moved to `supabase/.temp/rest-version.bak`; the CLI then uses its default. Restore it only if a remote-only command needs it.
 - `npm install -D vitest` needed `@types/node@^22` (vitest 5 peer range); Node here is v22, so that matches.
 - `npx supabase test db` exits 1 when there are no test files, so `supabase/tests/database/rls_baseline_test.sql` exists as a real baseline test (RLS enabled on the three phase 1 tables) and Step 2 builds on it.
@@ -507,6 +508,14 @@ votes, cross accounts; put the signals section directly above "Activity". Reuse 
 - External: Supabase CLI (`npx supabase`), Vercel (deploys from the GitHub repo)
 
 ### Step 14: Reviews and docs (Task)
+
+**EXEC NOTE (2026-12-12):** Done. Reviews run: security-review (1 medium finding, fixed: votes bound to the looked-up id by a trigger, login-format check, `former_logins` no longer reads vote text; migration 20261212000500 + vote_integrity_test.sql); code-review (5 findings: fixed the login-keyed similarity mix-up with id-based functions, migration 20261212000600 + similarity_by_id_test.sql, the write ordering in runLookup, and the `and/or` path false match; skipped as not new or already bounded: `reporter_id` in the new RPCs (already public through the table's read grant) and the O(n^2) repetition cost (capped at 500 texts, measured under 2 s)); simplify (shared `recentTexts` helper, shared test word generator, parallel follow-the-account updates).
+
+Outcome -> proving test (spec.md Validation):
+- Signals panel with checkable signals -> `bot-like` / `human-like`: lib/signals/index.test.ts ("a bot-like account shows all five signals as notable, each with evidence", "a human-like account ... none notable"); SQL side in signal_account_age_test.sql, signal_activity_heatmap_test.sql, signal_burst_timing_test.sql (bot-like and human-like cases); text signals in repetition.test.ts and generic-text.test.ts.
+- Not enough data -> `sparse`: index.test.ts "FIRST TEST: a sparse account (4 activities)..."; rpc.test.ts "an account with only a few activities..."; each SQL signal's sparse case.
+- Stable identity and "formerly" note -> `renamed` / `reused-login`: identity_functions_test.sql (former_logins for renamed and reused-login, claim_identity never reassigning rows with an id) and similarity_by_id_test.sql (a reused login never mixes rows). GAP: the `IdentityNote` component itself has no automated test (rendered by hand only).
+- Votes attach to the id -> `renamed` / `reused-login`: identity_functions_test.sql (account_votes under both logins, none crossing ids), identity_schema_test.sql (unique vote per id) and vote_integrity_test.sql (id bound to the looked-up username, no self-votes by id).
 
 **NOTE:** Run the review skills on the whole phase-2 diff. The public SQL functions, grants and the identity migration are the focus of
 the security review.

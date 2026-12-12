@@ -16,8 +16,8 @@ const act = (i: number, text: string): TextActivity => ({
   created_at: stamp(i),
 });
 
-// Letters-only made-up words so each text uses vocabulary no other text uses.
-const w = (k: number) =>
+/** Letters-only made-up word k, so texts built from different k share no vocabulary (tokenization drops digits). */
+export const w = (k: number) =>
   "word" + [k % 26, Math.floor(k / 26) % 26, Math.floor(k / 676) % 26].map((n) => String.fromCharCode(97 + n)).join("");
 const distinctText = (i: number) => Array.from({ length: 12 }, (_, j) => w(i * 20 + j)).join(" ");
 

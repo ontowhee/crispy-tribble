@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { w } from "./fixtures";
 import { repetitionSignal, tokenize } from "./repetition";
 
 type A = { id: string; repo: string; url: string; text: string; created_at: string };
-
-// Letters-only made-up words, so tokenization (which drops digits) keeps them distinct: w(0), w(1), ...
-const w = (k: number) =>
-  "word" + [k % 26, Math.floor(k / 26) % 26, Math.floor(k / 676) % 26].map((n) => String.fromCharCode(97 + n)).join("");
 
 const act = (i: number, text: string): A => ({
   id: `a${i}`,

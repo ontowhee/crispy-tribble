@@ -8,6 +8,7 @@
  * Short replies like "LGTM" are normal for maintainers, which is why this is a prompt to look, never a conclusion.
  */
 import { SIGNAL_CONFIG } from "./config";
+import { recentTexts } from "./texts";
 import type { EvidenceItem, SignalRow, TextActivity } from "./types";
 
 const C = SIGNAL_CONFIG.genericText;
@@ -31,10 +32,7 @@ export function isGeneric(text: string): boolean {
 }
 
 export function genericTextSignal(activities: TextActivity[]): SignalRow {
-  const texts = activities
-    .filter((a) => a.text.trim().length >= C.minTextLength)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))
-    .slice(0, C.maxTexts);
+  const texts = recentTexts(activities, C.minTextLength, C.maxTexts);
   const sampleN = texts.length;
   const sufficient = sampleN >= C.minTexts;
   if (!sufficient) {
