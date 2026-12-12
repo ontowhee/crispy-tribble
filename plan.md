@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 9 / 16. Next step: Step 10.
+- Steps done: 10 / 16. Next step: Step 11.
 
 ## Execution Notes
 
@@ -380,6 +380,8 @@ at least 20 characters; notable when at least 30% of texts have a tf-idf cosine 
 ```
 
 ### Step 10: Generic-text signal
+
+**EXEC NOTE (2026-12-12):** Done. lib/signals/generic-text.ts (isGeneric, genericTextSignal) with tests; added minTextLength and maxTexts to the genericText config.
 
 **NOTE:** Default: a text is generic when it matches the boilerplate phrase list, OR has 5 words or fewer and no code reference
 (backtick, file path like `a/b.ts`, or `#123`), OR is link-only. Notable when at least 50% of texts are generic. Minimum: 5 texts

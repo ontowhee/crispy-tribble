@@ -94,15 +94,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: lib/signals/config.ts header explains each constant and links to spec.md's table.
   - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
-- [ ] Step 10: Generic-text signal
-  - [ ] 1. RED: Write Vitest tests first:
-  - [ ] 2. Document: JSDoc on isGeneric describing the three rules; note in the caveat that short replies like "LGTM" are normal for maintainers.
-  - [ ] 3. GREEN: Write MINIMAL code: lib/signals/generic-text.ts using the phrase list and rules from lib/signals/config.ts.
-  - [ ] 4. RED: Add a test for a text with more than 5 words, no phrase match, no code reference -> NOT generic (false-positive guard).
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: none expected beyond naming.
-  - [ ] 7. Update documentation: config.ts comment on how to extend the phrase list.
-  - [ ] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
+- [x] Step 10: Generic-text signal
+  - [x] 1. RED: Write Vitest tests first:
+  - [x] 2. Document: JSDoc on isGeneric describing the three rules; note in the caveat that short replies like "LGTM" are normal for maintainers.
+  - [x] 3. GREEN: Write MINIMAL code: lib/signals/generic-text.ts using the phrase list and rules from lib/signals/config.ts.
+  - [x] 4. RED: Add a test for a text with more than 5 words, no phrase match, no code reference -> NOT generic (false-positive guard).
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: none expected beyond naming.
+  - [x] 7. Update documentation: config.ts comment on how to extend the phrase list.
+  - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
 - [ ] Step 11: Signal assembler (first test: the sparse account)
   - [ ] 1. RED: Write Vitest tests first:

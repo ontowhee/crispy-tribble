@@ -29,8 +29,10 @@ export const SIGNAL_CONFIG = {
    */
   genericText: {
     minTexts: 5,
+    minTextLength: 20,
     notableSharePct: 50,
     maxWords: 5,
+    maxTexts: 500,
     maxEvidence: 20,
     phrases: [
       "great project",
