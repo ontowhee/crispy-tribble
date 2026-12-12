@@ -110,6 +110,19 @@ Environment Variables (Production), and deploy. Every push to `main` redeploys. 
 deployments, so redeploy after editing them. When pasting a secret, make sure there is no trailing space or newline.
 Share the **production** domain (the one without a hash in it); per-deployment and branch URLs sit behind Vercel's login.
 
+## Running tests
+
+One command checks everything:
+
+```bash
+npm run lint && npm test && npx supabase test db
+```
+
+- `npm test` runs Vitest on the TypeScript logic (`lib/**/*.test.ts`).
+- `npx supabase test db` runs the pgTAP tests in `supabase/tests/database/` against the **local** Supabase stack,
+  so Docker must be running and the stack started with `npx supabase start`.
+- Test data is synthetic only (made-up accounts); no real GitHub accounts are used in tests.
+
 ## Things we learned (so you don't have to)
 
 - **GitHub trimmed PR events:** `PullRequestEvent` payloads no longer include title, body or link, so PRs come from the
