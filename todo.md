@@ -140,12 +140,12 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 4. Verify:
   - [x] 5. Document:
 
-- [ ] Step 15: Deploy migrations and app (Task)
-  - [ ] 1. Scope:
-  - [ ] 2. Tooling:
-  - [ ] 3. Do the work:
-  - [ ] 4. Verify:
-  - [ ] 5. Document:
+- [x] Step 15: Deploy migrations and app (Task)
+  - [x] 1. Scope:
+  - [x] 2. Tooling:
+  - [x] 3. Do the work:
+  - [x] 4. Verify:
+  - [x] 5. Document:
 
 - [ ] Step 16: Manual sanity check on real accounts (Task)
   - [ ] 1. Scope:

@@ -7,11 +7,11 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 14 / 16. Next step: Step 15 (deploy; blocked, see Execution Notes).
+- Steps done: 15 / 16. Next step: Step 16 (manual sanity check, done by the user).
 
 ## Execution Notes
 
-- **Step 15 is blocked on one approval.** The Supabase CLI refuses `db push --remote` from an agent run without `--yes`, and the auto-mode classifier denied that call. Seven migrations (20261212000000 was already requested earlier; 000100 through 000600 follow) are not on the production database yet. Do NOT push the app code to main before the migrations are applied: the new lookup code writes `author_id`, `github_user_id` and calls `claim_identity`, which production does not have yet. Commit c992572 on origin/main only added the first migration file and tests.
+- (Resolved 2026-12-12: the user approved the push; all seven migrations applied to production, then the code was pushed to main.) **Step 15 was blocked on one approval.** The Supabase CLI refuses `db push --remote` from an agent run without `--yes`, and the auto-mode classifier denied that call. Seven migrations (20261212000000 was already requested earlier; 000100 through 000600 follow) are not on the production database yet. Do NOT push the app code to main before the migrations are applied: the new lookup code writes `author_id`, `github_user_id` and calls `claim_identity`, which production does not have yet. Commit c992572 on origin/main only added the first migration file and tests.
 - Local Supabase stack: `npx supabase start` (Docker must be running). The pinned `supabase/.temp/rest-version` (git-ignored `v17.1`, left over from linking the remote project) names a PostgREST image that does not exist, so it was moved to `supabase/.temp/rest-version.bak`; the CLI then uses its default. Restore it only if a remote-only command needs it.
 - `npm install -D vitest` needed `@types/node@^22` (vitest 5 peer range); Node here is v22, so that matches.
 - `npx supabase test db` exits 1 when there are no test files, so `supabase/tests/database/rls_baseline_test.sql` exists as a real baseline test (RLS enabled on the three phase 1 tables) and Step 2 builds on it.
@@ -542,6 +542,8 @@ the security review.
 ```
 
 ### Step 15: Deploy migrations and app (Task)
+
+**EXEC NOTE (2026-12-12):** Done. `npx supabase db push --remote --yes` applied 20261212000000 to 20261212000600 to production (remote migration list matches local); then pushed 759e041 to main (Vercel deploy). Checked production through `/api/lookup/octocat`: status fetched, numeric id resolved, `signals` (5), `formerLogins` and clusters present; heatmap correctly 'not enough data (12 of 30)'. Not checked in production: the rendered profile page (results stream in after the first HTML), signed-in voting, and a renamed account (none available). pgTAP was not run against production (the tests write fixtures).
 
 **NOTE:** This changes the live Supabase project and production. Ask the user to confirm before running `supabase db push` and before pushing to main (Vercel
 deploys on push). Nothing here is done without that confirmation.
