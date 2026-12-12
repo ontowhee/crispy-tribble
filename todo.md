@@ -13,15 +13,15 @@ Mirrors `plan.md`. Check items off as steps complete.
 
 ## Section 2: Stable identity
 
-- [ ] Step 2: Identity columns migration
-  - [ ] 1. RED: Write pgTAP tests first:
-  - [ ] 2. Document the migration:
-  - [ ] 3. GREEN: Write MINIMAL migration:
-  - [ ] 4. RED: Add a test that anon can still select from all three tables (RLS read policies unchanged) and that anon cannot insert into reports.
-  - [ ] 5. GREEN: no policy changes should be needed; fix the migration if the test fails.
-  - [ ] 6. REFACTOR: none expected; check the migration is idempotent-safe (single file, no data changes).
-  - [ ] 7. Update documentation: supabase/README.md gets a line on the new columns.
-  - [ ] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
+- [x] Step 2: Identity columns migration
+  - [x] 1. RED: Write pgTAP tests first:
+  - [x] 2. Document the migration:
+  - [x] 3. GREEN: Write MINIMAL migration:
+  - [x] 4. RED: Add a test that anon can still select from all three tables (RLS read policies unchanged) and that anon cannot insert into reports.
+  - [x] 5. GREEN: no policy changes should be needed; fix the migration if the test fails.
+  - [x] 6. REFACTOR: none expected; check the migration is idempotent-safe (single file, no data changes).
+  - [x] 7. Update documentation: supabase/README.md gets a line on the new columns.
+  - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
 - [ ] Step 3: Identity SQL functions (claim, former logins, account votes)
   - [ ] 1. RED: Write pgTAP tests first:

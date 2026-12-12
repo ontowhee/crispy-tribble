@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 1 / 16. Next step: Step 2.
+- Steps done: 2 / 16. Next step: Step 3.
 
 ## Execution Notes
 
@@ -85,6 +85,8 @@ the Supabase CLI is not on PATH, so use `npx supabase`. Nothing here tests frame
 - External: none
 
 ### Step 2: Identity columns migration
+
+**EXEC NOTE (2026-12-12):** Done. Migration 20261212000000_identity_columns.sql; tests in supabase/tests/database/identity_schema_test.sql (15 assertions). Note: reporter_id has no column grant, so a vote with a mismatched reporter_username is rejected by RLS (42501) as intended.
 
 **NOTE:** Existing tables: `activities(author text, ...)`, `lookups(username pk, fetched_at)`,
 `reports(reported_username, ..., unique (reporter_id, reported_username, repo))`. `authenticated` has column
