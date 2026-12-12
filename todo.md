@@ -84,15 +84,15 @@ Mirrors `plan.md`. Check items off as steps complete.
 
 ## Section 4: TypeScript signals and the panel
 
-- [ ] Step 9: Signal config, types and repetition (tf-idf)
-  - [ ] 1. RED: Write Vitest tests first:
-  - [ ] 2. Document: types in lib/signals/types.ts (SignalId, SignalResult: id, label, status "ok" | "insufficient", value, summary, caveat,
-  - [ ] 3. GREEN: Write MINIMAL code:
-  - [ ] 4. RED: Add a performance test: 500 texts of 2000 characters completes in under 2 seconds (guards against an O(n^2) blowup with
-  - [ ] 5. GREEN: make it pass (cap input to 500 most recent texts).
-  - [ ] 6. REFACTOR: separate tokenize / vectorize / compare for readability.
-  - [ ] 7. Update documentation: lib/signals/config.ts header explains each constant and links to spec.md's table.
-  - [ ] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
+- [x] Step 9: Signal config, types and repetition (tf-idf)
+  - [x] 1. RED: Write Vitest tests first:
+  - [x] 2. Document: types in lib/signals/types.ts (SignalId, SignalResult: id, label, status "ok" | "insufficient", value, summary, caveat,
+  - [x] 3. GREEN: Write MINIMAL code:
+  - [x] 4. RED: Add a performance test: 500 texts of 2000 characters completes in under 2 seconds (guards against an O(n^2) blowup with
+  - [x] 5. GREEN: make it pass (cap input to 500 most recent texts).
+  - [x] 6. REFACTOR: separate tokenize / vectorize / compare for readability.
+  - [x] 7. Update documentation: lib/signals/config.ts header explains each constant and links to spec.md's table.
+  - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
 - [ ] Step 10: Generic-text signal
   - [ ] 1. RED: Write Vitest tests first:

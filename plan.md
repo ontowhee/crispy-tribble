@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 8 / 16. Next step: Step 9.
+- Steps done: 9 / 16. Next step: Step 10.
 
 ## Execution Notes
 
@@ -345,6 +345,8 @@ Evidence is the posts of the biggest qualifying burst (largest post count; ties:
 **Tools:** none
 
 ### Step 9: Signal config, types and repetition (tf-idf)
+
+**EXEC NOTE (2026-12-12):** Done. lib/signals/{types,config,repetition}.ts with tests. Algorithm note: plain smoothed tf-idf scored reworded templates too low (a swapped word's high idf outweighs the shared words), so repetition uses sublinear tf (1 + ln count) and a damped idf (1 to ~2); documented in repetition.ts. The 0.7 cosine default is unchanged. The generic-text boilerplate phrase list already lives in config.ts (Step 10 uses it).
 
 **NOTE:** All thresholds are constants in lib/signals/config.ts (Planning decision 3). Repetition default: at least 5 texts of
 at least 20 characters; notable when at least 30% of texts have a tf-idf cosine of at least 0.7 to another of the account's texts.
