@@ -111,15 +111,6 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
     const have = new Set((existing ?? []).map((r) => r.id as string));
     const fresh = activities.filter((a) => !have.has(a.id));
 
-    // Rows we already hold (same GitHub object id) follow the account: its current login and id.
-    const haveIds = [...have];
-    for (let i = 0; i < haveIds.length; i += 200) {
-      const { error: followErr } = await db
-        .from("activities")
-        .update({ author: username, author_id: user.id })
-        .in("id", haveIds.slice(i, i + 200));
-      if (followErr) throw new LookupError(`Database error: ${followErr.message}`);
-    }
     console.log(`[lookup] ${username}: embedding ${fresh.length} new of ${activities.length}`);
 
     const vectors = await embedTexts(fresh.map((a) => a.text));
@@ -131,6 +122,16 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
         .from("activities")
         .upsert(rows, { onConflict: "id", ignoreDuplicates: true });
       if (error) throw new LookupError(`Database error: ${error.message}`);
+    }
+
+    // Rows we already hold (same GitHub object id) follow the account: its current login and id.
+    const haveIds = [...have];
+    for (let i = 0; i < haveIds.length; i += 200) {
+      const { error: followErr } = await db
+        .from("activities")
+        .update({ author: username, author_id: user.id })
+        .in("id", haveIds.slice(i, i + 200));
+      if (followErr) throw new LookupError(`Database error: ${followErr.message}`);
     }
     await markFetched(username, user);
 
@@ -197,10 +198,10 @@ export async function getResults(rawUsername: string, userId: number): Promise<L
       .eq("author_id", userId)
       .order("created_at", { ascending: false }),
     // One row per activity (not per pair) so the 1000-row API cap can never truncate clusters.
-    db.rpc("similar_neighbors", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
+    db.rpc("similar_neighbors_by_id", { p_user_id: userId, p_threshold: SIMILARITY_THRESHOLD }),
     // One row per OTHER author (summarised in SQL), so the 1000-row API cap can't truncate it.
     // Only accounts already looked up (stored in our database) can match.
-    db.rpc("cross_account_summary", { p_author: username, p_threshold: SIMILARITY_THRESHOLD }),
+    db.rpc("cross_account_summary_by_id", { p_user_id: userId, p_threshold: SIMILARITY_THRESHOLD }),
     db.from("lookups").select("username", { count: "exact", head: true }).neq("username", username),
     db.rpc("former_logins", { p_user_id: userId, p_current_login: username }),
   ]);

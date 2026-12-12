@@ -32,6 +32,13 @@ describe("isGeneric", () => {
     expect(isGeneric("Moved to src/lib/cache.ts today")).toBe(false);
   });
 
+  it("does not mistake 'and/or' or 'yes/no' for a path: a short text with them is still generic", () => {
+    expect(isGeneric("thanks yes/no great people")).toBe(true);
+    expect(isGeneric("sounds good and/or fine")).toBe(true);
+    expect(isGeneric("Moved to lib/cache today")).toBe(true);
+    expect(isGeneric("Moved to src/lib/cache today")).toBe(false);
+  });
+
   it("treats a link-only text as generic", () => {
     expect(isGeneric("https://example.com/some/long/path/to/a/page")).toBe(true);
     expect(isGeneric("https://example.com/a https://example.com/b")).toBe(true);

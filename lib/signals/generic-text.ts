@@ -14,7 +14,7 @@ const C = SIGNAL_CONFIG.genericText;
 
 const LINK_ONLY = /^(?:https?:\/\/\S+\s*)+$/i;
 const CODE_REFERENCE =
-  /`|#\d+|\b[\w.-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|c|cpp|h|md|json|yml|yaml|toml|rb|php|sh)\b|\b[\w.-]+\/[\w./-]+/i;
+  /`|#\d+|\b[\w.-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|c|cpp|h|md|json|yml|yaml|toml|rb|php|sh)\b|(?:^|\s)\.{0,2}\/[\w.-]+|\b[\w.-]+\/[\w.-]+\/[\w./-]+/i;
 
 /** Lowercase, punctuation to spaces, single-spaced, padded so phrases match whole words. */
 function normalize(text: string): string {

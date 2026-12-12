@@ -18,4 +18,3 @@ Deferred increments, in priority order. Remove items when a unit delivers them.
 14. Automated tests for phase 1 code (Vitest): event parsing, clustering, bot short-circuit, report validation. Phase 2 introduces Vitest and pgTAP, but only for the signals and identity.
 15. Emoji reactions as an activity signal.
 16. Older inline PR review comments and review summaries (PullRequestReview bodies) as activities.
-17. Make the similarity functions (`similar_neighbors`, `cross_account_summary`) match by numeric id instead of login text, so rows stored under an old login still cluster after a rename.

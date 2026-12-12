@@ -34,3 +34,6 @@ every threshold as a parameter (the app passes them from `lib/signals/config.ts`
   `lookups` row for `reported_username`, rejects votes on the voter's own id (from the session's `provider_id`, or any id
   recorded under the voter's own login), and a check constraint requires `reported_username` to look like a login.
   `former_logins` reads only server-written tables, never vote text.
+- **Similarity by id** (migration `20261212000600`): `similar_neighbors_by_id`, `cross_account_matches_by_id` and
+  `cross_account_summary_by_id` follow the numeric id, so a reused login never mixes two people's rows in clusters or
+  cross-account matches. The phase 1 login-keyed functions remain but the app no longer calls them.
