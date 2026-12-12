@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 6 / 16. Next step: Step 7.
+- Steps done: 7 / 16. Next step: Step 8.
 
 ## Execution Notes
 
@@ -281,6 +281,8 @@ page is `app/u/[username]/page.tsx` (Cache Components: params are read inside Su
 ```
 
 ### Step 7: signal_activity_heatmap
+
+**EXEC NOTE (2026-12-12):** Done. Migration 20261212000300_signal_activity_heatmap.sql; pgTAP in signal_activity_heatmap_test.sql (19 assertions, run under a non-UTC session timezone to prove UTC). value = {hours_active, days_active, span_days, grid}; weekday 0 = Sunday.
 
 **NOTE:** UTC only. Default minimums: at least 30 activities spanning at least 7 days. Default notable: activity in at
 least 20 of the 24 hours of the day.

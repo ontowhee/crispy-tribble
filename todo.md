@@ -62,15 +62,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: supabase/README.md signal-functions table gets a row.
   - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
-- [ ] Step 7: signal_activity_heatmap
-  - [ ] 1. RED: Write pgTAP tests first:
-  - [ ] 2. Document: header comment (parameters p_user_id, p_min_activities, p_min_span_days, p_notable_hours).
-  - [ ] 3. GREEN: Write MINIMAL SQL in supabase/migrations/20261212000300_signal_activity_heatmap.sql:
-  - [ ] 4. RED: Add a test that the grid has 7 rows x 24 columns even when most cells are zero.
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: share the "latest 500" selection approach chosen in Step 6.
-  - [ ] 7. Update documentation: supabase/README.md table row.
-  - [ ] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
+- [x] Step 7: signal_activity_heatmap
+  - [x] 1. RED: Write pgTAP tests first:
+  - [x] 2. Document: header comment (parameters p_user_id, p_min_activities, p_min_span_days, p_notable_hours).
+  - [x] 3. GREEN: Write MINIMAL SQL in supabase/migrations/20261212000300_signal_activity_heatmap.sql:
+  - [x] 4. RED: Add a test that the grid has 7 rows x 24 columns even when most cells are zero.
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: share the "latest 500" selection approach chosen in Step 6.
+  - [x] 7. Update documentation: supabase/README.md table row.
+  - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
 - [ ] Step 8: signal_burst_timing
   - [ ] 1. RED: Write pgTAP tests first:
