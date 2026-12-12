@@ -52,15 +52,15 @@ Mirrors `plan.md`. Check items off as steps complete.
 
 ## Section 3: SQL signals
 
-- [ ] Step 6: signal_account_age
-  - [ ] 1. RED: Write pgTAP tests first:
-  - [ ] 2. Document: header comment describing parameters
-  - [ ] 3. GREEN: Write MINIMAL SQL:
-  - [ ] 4. RED: Add a test that the function returns exactly one row for an id with no data (sufficient = false, sample_n = 0).
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: keep the shared "latest 500" selection easy to reuse in Steps 7-8 (a SQL view or inline CTE, whichever is simpler
-  - [ ] 7. Update documentation: supabase/README.md signal-functions table gets a row.
-  - [ ] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
+- [x] Step 6: signal_account_age
+  - [x] 1. RED: Write pgTAP tests first:
+  - [x] 2. Document: header comment describing parameters
+  - [x] 3. GREEN: Write MINIMAL SQL:
+  - [x] 4. RED: Add a test that the function returns exactly one row for an id with no data (sufficient = false, sample_n = 0).
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: keep the shared "latest 500" selection easy to reuse in Steps 7-8 (a SQL view or inline CTE, whichever is simpler
+  - [x] 7. Update documentation: supabase/README.md signal-functions table gets a row.
+  - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
 - [ ] Step 7: signal_activity_heatmap
   - [ ] 1. RED: Write pgTAP tests first:

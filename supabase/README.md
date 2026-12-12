@@ -17,3 +17,13 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 - Identity functions (migration `20261212000100`): `claim_identity(id, login)` (service_role only; claims phase 1 rows
   with a null id for the id that holds the login now, never reassigns rows that have an id), `former_logins(id, current)`,
   `account_votes(id)`, `account_votes_legacy(login)`.
+
+## Signal functions (phase 2)
+
+All are `stable`, publicly executable (public data only), read at most the account's latest 500 activities, use UTC, take
+every threshold as a parameter (the app passes them from `lib/signals/config.ts`), and return exactly one row
+`(sample_n, sufficient, value jsonb, notable, evidence jsonb)`.
+
+| Function | Migration | Notable when (defaults) |
+|---|---|---|
+| `signal_account_age(id, min_activities, max_age_days, min_notable_activities)` | `20261212000200` | younger than 30 days and at least 50 activities |

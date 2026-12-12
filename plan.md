@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 5 / 16. Next step: Step 6.
+- Steps done: 6 / 16. Next step: Step 7.
 
 ## Execution Notes
 
@@ -245,6 +245,8 @@ page is `app/u/[username]/page.tsx` (Cache Components: params are read inside Su
 **Tools:** none
 
 ### Step 6: signal_account_age
+
+**EXEC NOTE (2026-12-12):** Done. Migration 20261212000200_signal_account_age.sql; pgTAP in signal_account_age_test.sql (19 assertions). Shared 'latest 500' selection is an inline CTE per function (no shared view).
 
 **NOTE:** Output shape and scan cap per "Planning decisions" 3-4. Signal 1 default notable rule: account younger than
 30 days AND at least 50 activities. Minimum sample: creation date known and at least 10 activities.
