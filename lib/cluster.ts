@@ -7,7 +7,7 @@
  */
 import type { Activity } from "./activities";
 
-/** gte-small: unrelated text ~0.82, related PRs up to ~0.95, reworded spam ~0.97. See spec Decisions. */
+/** gte-small: unrelated text ~0.82, related PRs up to ~0.95, reworded spam ~0.97. See docs/archive/phase-1-hackathon/spec.md Decisions. */
 export const SIMILARITY_THRESHOLD = 0.96;
 
 export type SimilarPair = { a_id: string; b_id: string; similarity: number };

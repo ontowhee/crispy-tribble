@@ -35,8 +35,8 @@ GitHub (Events + Search + GraphQL, via a GitHub App)
 | Relationships list (repos with vote counts) | ✅ built |
 | Cross-account matching (same text from different accounts) | ✅ built (only accounts already looked up here can match) |
 
-Planning docs: [`spec.md`](spec.md) (decisions), [`plan.md`](plan.md) (steps + execution notes), [`todo.md`](todo.md),
-[`backlog.md`](backlog.md), [`research.md`](research.md) (prior art).
+Planning docs: phase 1 (hackathon) is archived in [`docs/archive/phase-1-hackathon/`](docs/archive/phase-1-hackathon/): [`spec.md`](docs/archive/phase-1-hackathon/spec.md) (decisions), [`plan.md`](docs/archive/phase-1-hackathon/plan.md) (steps + execution notes), [`todo.md`](docs/archive/phase-1-hackathon/todo.md).
+Living docs: [`backlog.md`](backlog.md), [`research.md`](research.md) (prior art).
 
 ## Stack
 

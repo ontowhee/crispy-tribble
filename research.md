@@ -1,7 +1,7 @@
 # Research notes (frozen discovery, 2026-12-10)
 
 Discovery notes from the brainstorm before the spec was written. Frozen: where this
-file and spec.md disagree, spec.md wins.
+file and the phase 1 spec (docs/archive/phase-1-hackathon/spec.md) disagree, the spec wins.
 
 ## Prior art: GitHub bot / AI-slop detection
 
