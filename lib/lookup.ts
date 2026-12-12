@@ -71,9 +71,9 @@ export async function runLookup(rawUsername: string): Promise<LookupStatus> {
     ]);
     const activities = sortActivities(
       dedupeActivities([
-        ...parseEvents(events),
-        ...parsePRs(prs, username),
-        ...parseGraphQLComments(comments, username),
+        ...parseEvents(events, user.id),
+        ...parsePRs(prs, username, user.id),
+        ...parseGraphQLComments(comments, username, user.id),
       ]),
     );
 

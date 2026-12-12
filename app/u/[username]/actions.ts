@@ -16,8 +16,16 @@ export async function castVote(_prev: VoteState, formData: FormData): Promise<Vo
   // The reporter's identity comes ONLY from the server-side session; anything the browser sends
   // about who is voting is ignored. The database enforces the same rule (RLS).
   const reportedUsername = String(formData.get("reportedUsername") ?? "");
+  // Votes attach to the numeric GitHub id. It is read from the server's own lookups table (written when the page
+  // looked the account up), never from the browser.
+  const { data: lookup } = await supabase
+    .from("lookups")
+    .select("github_user_id")
+    .eq("username", reportedUsername.trim().toLowerCase())
+    .maybeSingle();
   const result = await submitVote(supabase, {
     reportedUsername,
+    reportedUserId: Number(lookup?.github_user_id),
     repo: String(formData.get("repo") ?? ""),
     verdict: String(formData.get("verdict") ?? ""),
     note: String(formData.get("note") ?? ""),

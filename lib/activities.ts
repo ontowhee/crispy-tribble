@@ -14,7 +14,7 @@
  *   "pr-<id>", "issue-<id>", "comment-<id>", "review-comment-<id>".
  *
  * Text rules: trimmed, truncated to 2000 chars, dropped if under 20 chars.
- * Author is always lowercased.
+ * Author is always lowercased. author_id is the numeric id of the looked-up account (all three sources are scoped to it).
  */
 
 export type ActivityType = "pr" | "issue" | "comment" | "review_comment";
@@ -22,7 +22,9 @@ export type ActivityType = "pr" | "issue" | "comment" | "review_comment";
 export type Activity = {
   id: string;
   type: ActivityType;
-  author: string;
+  author: string; // lowercased login at fetch time (display only)
+  /** Numeric GitHub user id of the account that wrote it: the identity (logins can change). */
+  author_id: number;
   repo: string; // owner/repo
   text: string;
   url: string;
@@ -70,7 +72,7 @@ function titleAndBody(title?: string | null, body?: string | null): string {
   return [title ?? "", body ?? ""].filter((s) => s.trim()).join("\n\n");
 }
 
-export function parseEvents(events: RawEvent[]): Activity[] {
+export function parseEvents(events: RawEvent[], authorId: number): Activity[] {
   const out: Activity[] = [];
   for (const e of events) {
     const action = e.payload?.action;
@@ -105,6 +107,7 @@ export function parseEvents(events: RawEvent[]): Activity[] {
       id,
       type,
       author: e.actor.login.toLowerCase(),
+      author_id: authorId,
       repo: e.repo.name,
       text,
       url,
@@ -114,7 +117,7 @@ export function parseEvents(events: RawEvent[]): Activity[] {
   return out;
 }
 
-export function parsePRs(items: RawSearchItem[], author: string): Activity[] {
+export function parsePRs(items: RawSearchItem[], author: string, authorId: number): Activity[] {
   const out: Activity[] = [];
   for (const item of items) {
     const text = cleanText(titleAndBody(item.title, item.body));
@@ -123,6 +126,7 @@ export function parsePRs(items: RawSearchItem[], author: string): Activity[] {
       id: `pr-${item.id}`,
       type: "pr",
       author: author.toLowerCase(),
+      author_id: authorId,
       repo: item.repository_url.replace("https://api.github.com/repos/", ""),
       text,
       url: item.html_url,
@@ -132,7 +136,7 @@ export function parsePRs(items: RawSearchItem[], author: string): Activity[] {
   return out;
 }
 
-export function parseGraphQLComments(nodes: RawGraphQLComment[], author: string): Activity[] {
+export function parseGraphQLComments(nodes: RawGraphQLComment[], author: string, authorId: number): Activity[] {
   const out: Activity[] = [];
   for (const n of nodes) {
     const text = cleanText(n.body ?? "");
@@ -141,6 +145,7 @@ export function parseGraphQLComments(nodes: RawGraphQLComment[], author: string)
       id: `comment-${n.databaseId}`,
       type: "comment",
       author: author.toLowerCase(),
+      author_id: authorId,
       repo: n.repository.nameWithOwner,
       text,
       url: n.url,

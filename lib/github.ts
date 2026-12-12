@@ -1,6 +1,7 @@
 import "server-only";
 import { createAppAuth } from "@octokit/auth-app";
 import type { RawEvent, RawGraphQLComment, RawSearchItem } from "./activities";
+import { parseGitHubUser, type GitHubUserInfo } from "./identity";
 
 // Read-only GitHub client. This app never writes to GitHub: every call is a GET, except the single
 // GraphQL read query (GraphQL always uses POST). Auth is a GitHub App installation token (not a personal
@@ -69,14 +70,15 @@ async function ghGet(path: string): Promise<Response> {
   throw new GitHubError(`GitHub request failed (${res.status}).`, res.status);
 }
 
-export type GitHubUser = { login: string; type: string };
+export type GitHubUser = GitHubUserInfo;
 
 /** null when the user does not exist. */
 export async function getUser(username: string): Promise<GitHubUser | null> {
   const res = await ghGet(`/users/${encodeURIComponent(username)}`);
   if (res.status === 404) return null;
-  const json = await res.json();
-  return { login: json.login, type: json.type };
+  const user = parseGitHubUser(await res.json());
+  if (!user) throw new GitHubError("GitHub returned an unexpected response for that user.", 502);
+  return user;
 }
 
 /** Up to 300 most recent public events (3 pages of 100). */

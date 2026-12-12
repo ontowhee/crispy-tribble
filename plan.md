@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 3 / 16. Next step: Step 4.
+- Steps done: 4 / 16. Next step: Step 5.
 
 ## Execution Notes
 
@@ -167,6 +167,8 @@ level `insert` on `reports (reported_username, repo, reporter_username, verdict,
 ```
 
 ### Step 4: GitHub id plumbing and vote validation (TypeScript)
+
+**EXEC NOTE (2026-12-12):** Done. lib/identity.ts (parseGitHubUser), author_id on Activity and all three parsers, reportedUserId on votes. Pulled forward from Step 5 only what was needed to keep the tree compiling: lookup.ts and the raw route pass user.id to the parsers, submitVote writes reported_user_id, castVote reads github_user_id from the lookups table (null until Step 5 writes it, which gives the identity error message).
 
 **NOTE:** `getUser()` in lib/github.ts returns `{ login, type }` and is `server-only` (not unit-testable). Put pure
 logic in lib/activities.ts and lib/reports.ts, which tests can import. `Activity` is defined in lib/activities.ts.

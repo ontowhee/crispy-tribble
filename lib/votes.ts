@@ -18,6 +18,7 @@ export async function submitVote(
   // reporter_id is deliberately NOT sent: the column defaults to auth.uid() and RLS requires it.
   const { error } = await supabase.from("reports").insert({
     reported_username: v.reportedUsername,
+    reported_user_id: v.reportedUserId,
     repo: v.repo,
     verdict: v.verdict,
     note: v.note,
@@ -34,7 +35,7 @@ export async function submitVote(
 export async function getVotes(supabase: SupabaseClient, reportedUsername: string): Promise<Vote[]> {
   const { data, error } = await supabase
     .from("reports")
-    .select("id, reported_username, repo, reporter_username, verdict, note, created_at")
+    .select("id, reported_username, reported_user_id, repo, reporter_username, verdict, note, created_at")
     .eq("reported_username", reportedUsername.toLowerCase())
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Database error: ${error.message}`);

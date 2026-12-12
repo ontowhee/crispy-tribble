@@ -39,9 +39,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/lookup/[usernam
     ]);
     const activities = sortActivities(
       dedupeActivities([
-        ...parseEvents(events),
-        ...parsePRs(prs, username),
-        ...parseGraphQLComments(comments, username),
+        ...parseEvents(events, user.id),
+        ...parsePRs(prs, username, user.id),
+        ...parseGraphQLComments(comments, username, user.id),
       ]),
     );
 

@@ -33,15 +33,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: supabase/README.md lists the four functions in one line each.
   - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
-- [ ] Step 4: GitHub id plumbing and vote validation (TypeScript)
-  - [ ] 1. RED: Write Vitest tests first:
-  - [ ] 2. Document: JSDoc on Activity (author_id = numeric id of the account that wrote it) and on parseGitHubUser.
-  - [ ] 3. GREEN: Write MINIMAL code:
-  - [ ] 4. RED: Add a test that activities from two different accounts with the same activity id but different author_id values are still deduplicated by id only (dedupe stays id-based, as in phase 1).
-  - [ ] 5. GREEN: confirm behavior; no code change should be needed.
-  - [ ] 6. REFACTOR: remove any duplicated null handling.
-  - [ ] 7. Update documentation: header comment in lib/activities.ts mentions author_id.
-  - [ ] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
+- [x] Step 4: GitHub id plumbing and vote validation (TypeScript)
+  - [x] 1. RED: Write Vitest tests first:
+  - [x] 2. Document: JSDoc on Activity (author_id = numeric id of the account that wrote it) and on parseGitHubUser.
+  - [x] 3. GREEN: Write MINIMAL code:
+  - [x] 4. RED: Add a test that activities from two different accounts with the same activity id but different author_id values are still deduplicated by id only (dedupe stays id-based, as in phase 1).
+  - [x] 5. GREEN: confirm behavior; no code change should be needed.
+  - [x] 6. REFACTOR: remove any duplicated null handling.
+  - [x] 7. Update documentation: header comment in lib/activities.ts mentions author_id.
+  - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
 - [ ] Step 5: Wire identity into lookup, results, votes and the page (Task)
   - [ ] 1. Scope:
