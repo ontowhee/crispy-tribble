@@ -20,6 +20,8 @@ import {
   searchUserPRs,
 } from "./github";
 import { createAdminClient } from "./supabase/admin";
+import { getSignals, type RpcClient } from "./signals/rpc";
+import type { SignalResult } from "./signals/types";
 import { normalizeUsername } from "./username";
 
 /**
@@ -173,6 +175,8 @@ async function markFetched(username: string, user: GitHubUser) {
 export type ResultActivity = Activity & { clusterId: string | null };
 
 export type LookupResults = {
+  /** The five signals, computed on page load from the stored activities; nothing is stored. */
+  signals: SignalResult[];
   /** Other logins this account (same numeric id) has appeared under, for the "formerly" note. */
   formerLogins: string[];
   clusters: Cluster[];
@@ -183,7 +187,7 @@ export type LookupResults = {
 
 export async function getResults(rawUsername: string, userId: number): Promise<LookupResults> {
   const username = normalizeUsername(rawUsername);
-  if (!username) return { formerLogins: [], clusters: [], activities: [], crossAccounts: [], accountsChecked: 0 };
+  if (!username) return { signals: [], formerLogins: [], clusters: [], activities: [], crossAccounts: [], accountsChecked: 0 };
   const db = createAdminClient();
 
   const [acts, pairs, cross, looked, former] = await Promise.all([
@@ -211,7 +215,9 @@ export async function getResults(rawUsername: string, userId: number): Promise<L
     r.neighbors.map((b) => ({ a_id: r.id, b_id: b, similarity: SIMILARITY_THRESHOLD })),
   );
   const { clusters, clusterOf } = buildClusters(activities, edges);
+  const signals = await getSignals(db as unknown as RpcClient, userId, activities);
   return {
+    signals,
     formerLogins: (former.data ?? []) as string[],
     clusters,
     activities: activities.map((a) => ({ ...a, clusterId: clusterOf.get(a.id) ?? null })),

@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 11 / 16. Next step: Step 12.
+- Steps done: 12 / 16. Next step: Step 13.
 
 ## Execution Notes
 
@@ -443,6 +443,8 @@ caveat; every signal has a caveat; a notable signal always has evidence.
 ```
 
 ### Step 12: Fetch the signals on page load
+
+**EXEC NOTE (2026-12-12):** Done. lib/signals/rpc.ts (parseSignalRow, buildRpcArgs, getSignals) with tests; getResults now returns signals; /api/lookup includes them. Verified the real PostgREST row shapes against the local database. One signal failing (rpc error or malformed row) shows 'not available' and never breaks the page.
 
 **NOTE:** Signals are computed on page load (spec): nothing stored. SQL rows come from `rpc`; the TypeScript signals use the account's
 activities already loaded by `getResults`.

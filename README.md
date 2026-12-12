@@ -118,6 +118,15 @@ be claimed by someone else. The login stays for display and URLs. Activities, lo
 "formerly @old". Votes follow the id, so they survive a rename and never land on a different person who later takes the
 old login. Rows and votes from before this change have no id until a lookup of their login claims them.
 
+## How signals are computed
+
+The five signals (account age vs. activity, activity by hour, burst timing, repeated wording, generic text) are computed
+**on page load** from the activities already stored for an account; nothing is saved except the numeric id and the account
+creation date. The first three are Postgres functions (`signal_*`, see `supabase/README.md`), the last two are pure
+TypeScript (`lib/signals/`). Every threshold and minimum sample size is a constant in `lib/signals/config.ts`; the SQL
+functions take them as parameters. A signal with too little data says "not enough data (n of N)". There is no overall
+score or verdict: each signal is a prompt to look at its evidence.
+
 ## Running tests
 
 One command checks everything:

@@ -114,15 +114,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: lib/signals/index.ts header lists the invariants.
   - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
-- [ ] Step 12: Fetch the signals on page load
-  - [ ] 1. RED: Write Vitest tests first:
-  - [ ] 2. Document: JSDoc on getSignals.
-  - [ ] 3. GREEN: Write MINIMAL code:
-  - [ ] 4. RED: Add a test that getSignals does not call rpc when the account has zero activities (all five "insufficient", no database calls).
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: none expected.
-  - [ ] 7. Update documentation: README.md "How signals are computed" paragraph (on page load, nothing stored).
-  - [ ] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
+- [x] Step 12: Fetch the signals on page load
+  - [x] 1. RED: Write Vitest tests first:
+  - [x] 2. Document: JSDoc on getSignals.
+  - [x] 3. GREEN: Write MINIMAL code:
+  - [x] 4. RED: Add a test that getSignals does not call rpc when the account has zero activities (all five "insufficient", no database calls).
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: none expected.
+  - [x] 7. Update documentation: README.md "How signals are computed" paragraph (on page load, nothing stored).
+  - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
 - [ ] Step 13: Signals panel above the activity list (Task)
   - [ ] 1. Scope:
