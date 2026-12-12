@@ -43,6 +43,7 @@ select throws_ok(
 );
 
 -- a signed-in voter can set reported_user_id, but only as themselves -----------
+insert into public.lookups (username, github_user_id, login) values ('alice', 42, 'alice');
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","user_metadata":{"user_name":"voter2"}}', true);

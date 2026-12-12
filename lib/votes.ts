@@ -27,7 +27,8 @@ export async function submitVote(
 
   if (!error) return { ok: true };
   if (error.code === "23505") return { ok: false, error: MESSAGES.duplicate };
-  if (error.code === "23514") return { ok: false, error: MESSAGES.self }; // reports_no_self_vote
+  if (error.code === "23514") return { ok: false, error: MESSAGES.self }; // reports_no_self_vote, or the id-based self-vote trigger
+  if (error.code === "P0001") return { ok: false, error: MESSAGES.identity }; // id does not match the looked-up account
   return { ok: false, error: MESSAGES.failed }; // includes RLS rejections (42501)
 }
 

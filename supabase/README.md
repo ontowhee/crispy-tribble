@@ -29,3 +29,8 @@ every threshold as a parameter (the app passes them from `lib/signals/config.ts`
 | `signal_account_age(id, min_activities, max_age_days, min_notable_activities)` | `20261212000200` | younger than 30 days and at least 50 activities |
 | `signal_activity_heatmap(id, min_activities, min_span_days, notable_hours)` | `20261212000300` | active in at least 20 of 24 UTC hours (needs 30+ activities over 7+ days) |
 | `signal_burst_timing(id, min_activities, window_seconds, min_posts, min_repos)` | `20261212000400` | at least 5 posts inside 60 seconds across at least 3 repos |
+- **Vote integrity** (migration `20261212000500`): signed-in voters can call the REST API directly, so the database
+  enforces what the server action does. A trigger on `reports` requires `reported_user_id` to match the server-written
+  `lookups` row for `reported_username`, rejects votes on the voter's own id (from the session's `provider_id`, or any id
+  recorded under the voter's own login), and a check constraint requires `reported_username` to look like a login.
+  `former_logins` reads only server-written tables, never vote text.
