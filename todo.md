@@ -104,15 +104,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: config.ts comment on how to extend the phrase list.
   - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
-- [ ] Step 11: Signal assembler (first test: the sparse account)
-  - [ ] 1. RED: Write Vitest tests first:
-  - [ ] 2. Document: JSDoc on assembleSignals with the input/output shapes; summary templates live in lib/signals/summaries.ts.
-  - [ ] 3. GREEN: Write MINIMAL code:
-  - [ ] 4. RED: Add a test for partial failure input: one SQL row missing (null) -> that signal is "insufficient" with "not available", the other
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: remove duplication between the five signal branches.
-  - [ ] 7. Update documentation: lib/signals/index.ts header lists the invariants.
-  - [ ] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
+- [x] Step 11: Signal assembler (first test: the sparse account)
+  - [x] 1. RED: Write Vitest tests first:
+  - [x] 2. Document: JSDoc on assembleSignals with the input/output shapes; summary templates live in lib/signals/summaries.ts.
+  - [x] 3. GREEN: Write MINIMAL code:
+  - [x] 4. RED: Add a test for partial failure input: one SQL row missing (null) -> that signal is "insufficient" with "not available", the other
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: remove duplication between the five signal branches.
+  - [x] 7. Update documentation: lib/signals/index.ts header lists the invariants.
+  - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
 - [ ] Step 12: Fetch the signals on page load
   - [ ] 1. RED: Write Vitest tests first:

@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 10 / 16. Next step: Step 11.
+- Steps done: 11 / 16. Next step: Step 12.
 
 ## Execution Notes
 
@@ -408,6 +408,8 @@ at least 20 characters; notable when at least 30% of texts have a tf-idf cosine 
 ```
 
 ### Step 11: Signal assembler (first test: the sparse account)
+
+**EXEC NOTE (2026-12-12):** Done. lib/signals/{index,summaries,fixtures}.ts with tests. The assembler takes SQL rows as SignalRow (sampleN, sufficient, value, notable, evidence, grid?) and returns a plain array of five SignalResult. Wording test uses a whole-word regex (/\b(bots?|spam|fake)\b/) because 'both' contains 'bot'. Step 12 must build the heatmap SignalRow with a non-empty evidence item plus grid, so notable heatmaps have evidence.
 
 **NOTE:** The assembler is pure: it takes the three SQL rows (as parsed objects) and the activities, returns the five SignalResult objects in fixed
 order (account age, heatmap, burst, repetition, generic text). Wording rules from the spec: no "bot", "spam" or "fake" in any summary or
