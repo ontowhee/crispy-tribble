@@ -72,15 +72,15 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: supabase/README.md table row.
   - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
-- [ ] Step 8: signal_burst_timing
-  - [ ] 1. RED: Write pgTAP tests first:
-  - [ ] 2. Document: header comment (parameters p_user_id, p_min_activities, p_window_seconds, p_min_posts, p_min_repos).
-  - [ ] 3. GREEN: Write MINIMAL SQL in supabase/migrations/20261212000400_signal_burst_timing.sql: window-based count of posts in
-  - [ ] 4. RED: Add a test that evidence is capped at 50 posts for a very large burst, with value->>'max_burst_posts' still the true count.
-  - [ ] 5. GREEN: make it pass.
-  - [ ] 6. REFACTOR: tidy the window query for readability.
-  - [ ] 7. Update documentation: supabase/README.md table row.
-  - [ ] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
+- [x] Step 8: signal_burst_timing
+  - [x] 1. RED: Write pgTAP tests first:
+  - [x] 2. Document: header comment (parameters p_user_id, p_min_activities, p_window_seconds, p_min_posts, p_min_repos).
+  - [x] 3. GREEN: Write MINIMAL SQL in supabase/migrations/20261212000400_signal_burst_timing.sql: window-based count of posts in
+  - [x] 4. RED: Add a test that evidence is capped at 50 posts for a very large burst, with value->>'max_burst_posts' still the true count.
+  - [x] 5. GREEN: make it pass.
+  - [x] 6. REFACTOR: tidy the window query for readability.
+  - [x] 7. Update documentation: supabase/README.md table row.
+  - [x] 8. Verify: `npx supabase db reset && npx supabase test db`, then the full verification command.
 
 ## Section 4: TypeScript signals and the panel
 

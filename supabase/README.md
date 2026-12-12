@@ -28,3 +28,4 @@ every threshold as a parameter (the app passes them from `lib/signals/config.ts`
 |---|---|---|
 | `signal_account_age(id, min_activities, max_age_days, min_notable_activities)` | `20261212000200` | younger than 30 days and at least 50 activities |
 | `signal_activity_heatmap(id, min_activities, min_span_days, notable_hours)` | `20261212000300` | active in at least 20 of 24 UTC hours (needs 30+ activities over 7+ days) |
+| `signal_burst_timing(id, min_activities, window_seconds, min_posts, min_repos)` | `20261212000400` | at least 5 posts inside 60 seconds across at least 3 repos |

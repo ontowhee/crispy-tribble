@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 7 / 16. Next step: Step 8.
+- Steps done: 8 / 16. Next step: Step 9.
 
 ## Execution Notes
 
@@ -312,6 +312,8 @@ least 20 of the 24 hours of the day.
 ```
 
 ### Step 8: signal_burst_timing
+
+**EXEC NOTE (2026-12-12):** Done. Migration 20261212000400_signal_burst_timing.sql; pgTAP in signal_burst_timing_test.sql (17 assertions). Evidence shape is {posts: [{id, repo, url, created_at}]} (max 50); the window is inclusive of both ends.
 
 **NOTE:** Default: at least 5 posts inside any 60-second window across at least 3 distinct repos. Minimum sample: 5 activities.
 Evidence is the posts of the biggest qualifying burst (largest post count; ties: earliest).
