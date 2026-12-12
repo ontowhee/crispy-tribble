@@ -5,6 +5,7 @@ import { IdentityNote } from "@/components/identity-note";
 import { GitHubSignInButton } from "@/components/github-sign-in-button";
 import { CrossAccounts } from "@/components/cross-accounts";
 import { RelationshipsList } from "@/components/relationships-list";
+import { SignalsPanel } from "@/components/signals-panel";
 import { SiteHeader } from "@/components/site-header";
 import { VoteForm } from "@/components/vote-form";
 import { VotesList } from "@/components/votes-list";
@@ -81,7 +82,7 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
   }
 
   const username = status.username;
-  const { clusters, activities, crossAccounts, accountsChecked, formerLogins } = await getResults(raw, status.userId);
+  const { clusters, activities, crossAccounts, accountsChecked, formerLogins, signals } = await getResults(raw, status.userId);
   const supabase = await createClient();
   const [votes, userResult] = await Promise.all([getVotes(supabase, status.userId, username), supabase.auth.getUser()]);
   const voterName = userResult.data.user?.user_metadata?.user_name as string | undefined;
@@ -112,9 +113,12 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
       </section>
 
       {activities.length === 0 ? (
-        <Notice title="No public activity found">
-          This account has no recent public PRs, issues or comments with text.
-        </Notice>
+        <>
+          <Notice title="No public activity found">
+            This account has no recent public PRs, issues or comments with text.
+          </Notice>
+          <SignalsPanel signals={signals} />
+        </>
       ) : (
         <>
           <section>
@@ -131,6 +135,8 @@ async function Results({ params }: { params: PageProps<"/u/[username]">["params"
               </div>
             )}
           </section>
+
+          <SignalsPanel signals={signals} />
 
           <section>
             <h2 className="mb-3 text-xl font-semibold">Activity ({activities.length})</h2>

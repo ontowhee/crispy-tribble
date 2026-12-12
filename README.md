@@ -125,7 +125,17 @@ The five signals (account age vs. activity, activity by hour, burst timing, repe
 creation date. The first three are Postgres functions (`signal_*`, see `supabase/README.md`), the last two are pure
 TypeScript (`lib/signals/`). Every threshold and minimum sample size is a constant in `lib/signals/config.ts`; the SQL
 functions take them as parameters. A signal with too little data says "not enough data (n of N)". There is no overall
-score or verdict: each signal is a prompt to look at its evidence.
+score or verdict: each signal is a prompt to look at its evidence. The signals panel sits above the activity list; a signal
+that crosses its threshold gets a neutral "worth checking" marker, and every signal shows its evidence (links to the posts,
+or the weekday-by-hour grid for the heatmap) and a caveat. Default thresholds:
+
+| Signal | Needs at least | Marked when |
+|---|---|---|
+| Account age vs. activity | 10 activities | account younger than 30 days with 50+ activities |
+| Activity by hour (UTC) | 30 activities over 7+ days | active in 20+ of 24 hours |
+| Burst timing | 5 activities | 5+ posts within 60 seconds across 3+ repos |
+| Repeated wording (tf-idf) | 5 texts | 30%+ of texts closely resemble another |
+| Generic text | 5 texts | 50%+ of texts are short or stock phrases |
 
 ## Running tests
 

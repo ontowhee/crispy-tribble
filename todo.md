@@ -124,12 +124,12 @@ Mirrors `plan.md`. Check items off as steps complete.
   - [x] 7. Update documentation: README.md "How signals are computed" paragraph (on page load, nothing stored).
   - [x] 8. Verify: `npm run lint && npx tsc --noEmit && npm test`.
 
-- [ ] Step 13: Signals panel above the activity list (Task)
-  - [ ] 1. Scope:
-  - [ ] 2. Tooling:
-  - [ ] 3. Do the work:
-  - [ ] 4. Verify:
-  - [ ] 5. Document:
+- [x] Step 13: Signals panel above the activity list (Task)
+  - [x] 1. Scope:
+  - [x] 2. Tooling:
+  - [x] 3. Do the work:
+  - [x] 4. Verify:
+  - [x] 5. Document:
 
 ## Section 5: Release
 

@@ -7,7 +7,7 @@ Verification command: `npm run lint && npm test && npx supabase test db`
 
 ## Current Status
 
-- Steps done: 12 / 16. Next step: Step 13.
+- Steps done: 13 / 16. Next step: Step 14.
 
 ## Execution Notes
 
@@ -470,6 +470,8 @@ activities already loaded by `getResults`.
 ```
 
 ### Step 13: Signals panel above the activity list (Task)
+
+**EXEC NOTE (2026-12-12):** Done. components/signals-panel.tsx (server component, no client JS: <details> for evidence, a weekday-by-hour grid for the heatmap, amber outline 'worth checking' marker, https-only links) rendered above the activity list, and under the notice for an account with no activity. Human check done by rendering the synthetic fixtures with react-dom/server in a throwaway test (bot-like: 5 markers + grid + evidence; human-like: 0 markers; sparse: 5 'not enough data'); not committed. A live-browser check needs the GitHub App credentials, which are only in production.
 
 **NOTE:** Layout per spec: the panel sits above the activity list. The existing page order is header, clusters, activity, relationships,
 votes, cross accounts; put the signals section directly above "Activity". Reuse shadcn `Card`/`Badge` from components/ui.
